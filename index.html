@@ -823,7 +823,7 @@
         f: String(f).trim(),
         m: String(m).trim(),
         o: String(o).trim(),
-        d: String(d).trim(),
+        d: toBn(String(d).trim()),
         a,
         ar,
         g,
@@ -1106,11 +1106,11 @@
                 </div>
                 <div class="flex justify-between gap-2">
                   <span class="text-slate-500 shrink-0">পেশা ও বয়স:</span>
-                  <span class="font-medium text-right">${v.o} ${v.age ? `(${toBn(v.age)} বছর)` : ''}</span>
+                  <span class="font-semibold text-right">${v.o} ${v.age ? `(${toBn(v.age)} বছর)` : ''}</span>
                 </div>
                 <div class="flex justify-between gap-2">
                   <span class="text-slate-500 shrink-0">জন্ম তারিখ:</span>
-                  <span class="font-medium text-right">${v.d}</span>
+                  <span class="font-semibold text-slate-800 text-right">${toBn(v.d)}</span>
                 </div>
                 <div class="flex justify-between gap-2 pt-1 border-t border-slate-200/60">
                   <span class="text-slate-500 shrink-0">ঠিকানা:</span>
@@ -1195,7 +1195,7 @@
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">ভোটার নম্বর:</span>
-              <strong class="font-mono text-xs">${voter.v}</strong>
+              <strong class="text-xs font-bold">${voter.v}</strong>
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">পিতা:</span>
@@ -1207,7 +1207,7 @@
             </div>
             <div class="flex justify-between">
               <span class="text-slate-500">জন্ম তারিখ:</span>
-              <span class="font-semibold">${voter.d}</span>
+              <span class="font-semibold">${toBn(voter.d)}</span>
             </div>
             <div class="flex justify-between gap-2">
               <span class="text-slate-500 shrink-0">ঠিকানা:</span>
@@ -1267,7 +1267,7 @@
 ` +
         `মাতা: ${v.m}
 ` +
-        `জন্ম তারিখ: ${v.d}
+        `জন্ম তারিখ: ${toBn(v.d)}
 ` +
         `ঠিকানা: ${exactAddress}
 ` +
