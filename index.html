@@ -22,6 +22,9 @@
   <!-- html2pdf.js for Direct A4 PDF Download -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
+  <!-- QRious for Instant Crisp Canvas QR Code Generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -77,7 +80,7 @@
        =================================================================== */
     .a4-sheet {
       width: 210mm;
-      height: 296.5mm; /* Safe fit inside exact 297mm A4 without blank page overflow */
+      height: 296.5mm;
       background: #ffffff;
       position: relative;
       display: grid;
@@ -95,7 +98,6 @@
       break-after: auto;
     }
 
-    /* Equal 4 Quadrants */
     .a4-quadrant {
       width: 100%;
       height: 100%;
@@ -107,7 +109,6 @@
       position: relative;
     }
 
-    /* Vertical Center Dashed Cut Line */
     .cut-line-v {
       position: absolute;
       top: 0;
@@ -119,7 +120,6 @@
       pointer-events: none;
     }
 
-    /* Horizontal Center Dashed Cut Line */
     .cut-line-h {
       position: absolute;
       left: 0;
@@ -131,7 +131,6 @@
       pointer-events: none;
     }
 
-    /* Scissor Icons along Cut Lines */
     .scissor-top {
       position: absolute;
       top: 1.5mm;
@@ -179,13 +178,13 @@
       transform: scaleX(-1);
     }
 
-    /* Compact Proportional Slip inside each 1/4 A4 Quadrant (94mm x 137mm) */
+    /* Compact Proportional Slip inside each 1/4 A4 Quadrant */
     .compact-slip-card {
       width: 100%;
       height: 100%;
       border: 1.5px solid #0f766e;
       border-radius: 10px;
-      padding: 7px 8px;
+      padding: 6.5px 8px;
       background: #ffffff;
       display: flex;
       flex-direction: column;
@@ -195,10 +194,10 @@
     }
 
     .compact-slip-table td {
-      padding: 2px 2px;
+      padding: 1.8px 2px;
       border-bottom: 1px solid #f1f5f9;
-      font-size: 10.5px;
-      line-height: 1.25;
+      font-size: 10px;
+      line-height: 1.22;
       vertical-align: top;
     }
     .compact-slip-table tr:last-child td {
@@ -443,7 +442,7 @@
             </div>
             <div>
               <h2 class="text-lg sm:text-xl font-bold text-slate-900">সেভকৃত ভোটার ও A4 PDF ডাউনলোড</h2>
-              <p class="text-xs sm:text-sm text-slate-500">প্রতি A4 পেজে ৪টি স্লিপ ও কাঁচির কাটার দাগসহ সরাসরি PDF ডাউনলোড বা প্রিন্ট করুন</p>
+              <p class="text-xs sm:text-sm text-slate-500">প্রতি A4 পেজে ৪টি স্লিপ (QR কোড ও কাঁচির কাটার দাগসহ) সরাসরি PDF ডাউনলোড বা প্রিন্ট করুন</p>
             </div>
           </div>
 
@@ -612,7 +611,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-xl font-bold text-slate-900">বাল্ক ভোটার স্লিপ PDF ও প্রিন্ট (প্রতি A4 পেজে ৪টি স্লিপ)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">কেন্দ্র বা এলাকা অনুযায়ী ক্রমিক নং ধরে কাঁচির কাটার দাগসহ সরাসরি A4 PDF ডাউনলোড করুন</p>
+            <p class="text-xs sm:text-sm text-slate-500">কেন্দ্র বা এলাকা অনুযায়ী ক্রমিক নং ধরে QR কোড ও কাঁচির কাটার দাগসহ সরাসরি A4 PDF ডাউনলোড করুন</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="downloadBulkPDF()" class="px-4 py-2.5 bg-[#0f6b64] hover:bg-[#0b544e] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
@@ -657,7 +656,7 @@
         </div>
       </div>
 
-      <!-- A4 Sheet Preview Wrapper (Horizontal scroll on small screens so exact A4 proportions stay intact) -->
+      <!-- A4 Sheet Preview Wrapper -->
       <div class="overflow-x-auto pb-4">
         <div id="bulk-slips-container" class="flex flex-col items-center gap-6"></div>
       </div>
@@ -773,7 +772,7 @@
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
       <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
+          <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i>
           <span class="font-bold text-sm">ভোটার স্লিপ PDF ও শেয়ার</span>
         </div>
         <button onclick="closeSlipModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
@@ -872,7 +871,7 @@
     }
 
     // =========================================================================
-    // 2. BENGALI & TEXT HELPERS
+    // 2. BENGALI, TEXT & QR CODE HELPERS
     // =========================================================================
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     function toBn(num) {
@@ -881,6 +880,30 @@
     }
     function toEn(str) {
       return String(str || '').replace(/[০-৯]/g, d => bnDigits.indexOf(d));
+    }
+
+    // Generates crisp DataURL QR image containing ONLY Voter No
+    const qrCache = new Map();
+    function getVoterQRDataURL(voterNo) {
+      const cleanVal = String(voterNo || 'N/A').trim();
+      if (qrCache.has(cleanVal)) return qrCache.get(cleanVal);
+
+      try {
+        if (typeof QRious !== 'undefined') {
+          const qr = new QRious({
+            value: cleanVal,
+            size: 160,
+            level: 'M',
+            padding: 2,
+            background: '#ffffff',
+            foreground: '#0f172a'
+          });
+          const dataUrl = qr.toDataURL('image/png');
+          qrCache.set(cleanVal, dataUrl);
+          return dataUrl;
+        }
+      } catch (e) {}
+      return '';
     }
 
     function normalizeBn(str) {
@@ -1322,7 +1345,7 @@
           <!-- Top Action Bar (স্লিপ / SMS / শেয়ার) -->
           <div class="grid grid-cols-3 gap-2">
             <button onclick="openSlipModal('${v.id}')" class="py-2 px-2 bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-              <i data-lucide="file-down" class="w-3.5 h-3.5"></i> স্লিপ PDF
+              <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> স্লিপ PDF
             </button>
             <button onclick="quickShareSMS('${v.id}')" class="py-2 px-2 bg-[#e11d48] hover:bg-[#be123c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
               <i data-lucide="message-square" class="w-3.5 h-3.5"></i> SMS
@@ -1448,15 +1471,16 @@
     }
 
     // =========================================================================
-    // 5. A4 4-UP FIT-TO-PAGE BUILDER WITH SCISSOR CUT LINES & DIRECT PDF
+    // 5. A4 4-UP FIT-TO-PAGE BUILDER WITH VOTER NO QR CODE & CUT LINES
     // =========================================================================
     function buildCompactSlipHTML(voter) {
       const symbolVisual = siteConfig.symbolImg
-        ? `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span style=\'font-size:20px;line-height:1;\'>${siteConfig.symbolEmoji}</span>'" style="width:28px;height:28px;object-fit:contain;" />`
-        : `<span style="font-size:20px;line-height:1;">${siteConfig.symbolEmoji || '🍍'}</span>`;
+        ? `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span style=\'font-size:19px;line-height:1;\'>${siteConfig.symbolEmoji}</span>'" style="width:26px;height:26px;object-fit:contain;" />`
+        : `<span style="font-size:19px;line-height:1;">${siteConfig.symbolEmoji || '🍍'}</span>`;
       const exactAddress = voter.a || voter.ar || 'ঠিকানা উল্লেখ নেই';
       const centerDisplay = voter.c || 'কেন্দ্র উল্লেখ নেই';
       const genderLabel = voter.g || 'অনির্ধারিত';
+      const qrDataURL = getVoterQRDataURL(voter.v);
 
       return `
         <div class="compact-slip-card">
@@ -1465,27 +1489,27 @@
             ✦ ভোটার স্লিপ ✦
           </div>
 
-          <!-- Candidate Banner (Proportional Compact) -->
-          <div style="border-radius:8px;background:linear-gradient(135deg,#065f46 0%,#047857 55%,#0f766e 100%);padding:6px 8px;color:#ffffff;">
+          <!-- Candidate Banner -->
+          <div style="border-radius:8px;background:linear-gradient(135deg,#065f46 0%,#047857 55%,#0f766e 100%);padding:5.5px 8px;color:#ffffff;">
             <div style="display:flex;align-items:center;gap:8px;">
               <img src="${siteConfig.candidateImg || 'https://placehold.co/120x140/064e3b/ffffff?text=প্রার্থী'}"
                 onerror="this.src='https://placehold.co/120x140/064e3b/ffffff?text=প্রার্থী'"
                 alt="${siteConfig.candidateName}"
-                style="width:52px;height:64px;border-radius:7px;object-fit:cover;border:1.5px solid rgba(255,255,255,0.85);flex-shrink:0;background:#022c22;" />
+                style="width:50px;height:60px;border-radius:7px;object-fit:cover;border:1.5px solid rgba(255,255,255,0.85);flex-shrink:0;background:#022c22;" />
 
-              <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;">
-                <div style="font-size:8.5px;font-weight:600;color:#d1fae5;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2.5px;">
+                <div style="font-size:8px;font-weight:600;color:#d1fae5;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">
                   ${siteConfig.designation}
                 </div>
-                <div style="font-size:12px;font-weight:800;color:#ffffff;line-height:1.15;">
+                <div style="font-size:11.5px;font-weight:800;color:#ffffff;line-height:1.15;">
                   ${siteConfig.candidateName}
                 </div>
 
                 <div style="display:flex;align-items:center;gap:5px;margin-top:1px;">
-                  <div style="width:32px;height:32px;border-radius:9999px;background:#ffffff;display:flex;align-items:center;justify-content:center;border:1.5px solid #fcd34d;flex-shrink:0;">
+                  <div style="width:30px;height:30px;border-radius:9999px;background:#ffffff;display:flex;align-items:center;justify-content:center;border:1.5px solid #fcd34d;flex-shrink:0;">
                     ${symbolVisual}
                   </div>
-                  <div style="background:#e11d48;color:#ffffff;font-size:9px;font-weight:800;padding:3px 7px;border-radius:5px;line-height:1.15;">
+                  <div style="background:#e11d48;color:#ffffff;font-size:8.5px;font-weight:800;padding:2.5px 7px;border-radius:5px;line-height:1.15;">
                     ${siteConfig.symbolName}<br/>মার্কায় ভোট দিন
                   </div>
                 </div>
@@ -1494,68 +1518,77 @@
           </div>
 
           <!-- Slogan -->
-          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:3px 6px;text-align:center;font-size:8.5px;font-weight:700;color:#1e3a5f;line-height:1.2;">
+          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:2.5px 6px;text-align:center;font-size:8.2px;font-weight:700;color:#1e3a5f;line-height:1.2;">
             “${siteConfig.slogan}”
           </div>
 
           <!-- Center Bar -->
-          <div style="background:#14532d;color:#ffffff;border-radius:6px;padding:3.5px 7px;font-size:9.5px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          <div style="background:#14532d;color:#ffffff;border-radius:6px;padding:3px 7px;font-size:9.2px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
             📍 ভোট কেন্দ্র: ${centerDisplay}
           </div>
 
-          <!-- Voter Information Block -->
+          <!-- Voter Information Block + Voter No QR Code -->
           <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:3px;border-bottom:1px solid #cbd5e1;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:2.5px;border-bottom:1px solid #cbd5e1;">
               <div style="min-width:0;">
-                <div style="font-size:10.5px;font-weight:800;color:#1e3a5f;line-height:1.1;">ভোটারের তথ্য</div>
-                <div style="font-size:8.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${siteConfig.unionName}</div>
+                <div style="font-size:10px;font-weight:800;color:#1e3a5f;line-height:1.1;">ভোটারের তথ্য</div>
+                <div style="font-size:8px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${siteConfig.unionName}</div>
               </div>
               <div style="background:#e11d48;color:#ffffff;border-radius:6px;padding:2px 7px;text-align:center;flex-shrink:0;">
-                <div style="font-size:7.5px;font-weight:700;line-height:1;">ক্রমিক নং</div>
-                <div style="font-size:11.5px;font-weight:800;line-height:1.1;">${voter.s}</div>
+                <div style="font-size:7px;font-weight:700;line-height:1;">ক্রমিক নং</div>
+                <div style="font-size:11px;font-weight:800;line-height:1.1;">${voter.s}</div>
               </div>
             </div>
 
-            <table style="width:100%;border-collapse:collapse;margin-top:2px;" class="compact-slip-table">
-              <tbody>
-                <tr>
-                  <td style="color:#64748b;font-weight:600;width:54px;">নাম</td>
-                  <td style="color:#64748b;width:8px;">:</td>
-                  <td style="font-weight:800;color:#0f172a;font-size:11px;">${voter.n}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:600;">ভোটার নং</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:800;color:#0f6b64;">${voter.v}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:600;">লিঙ্গ ও বয়স</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${genderLabel} • জন্ম: ${toBn(voter.d)} ${voter.age ? `(${toBn(voter.age)} ব.)` : ''}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:600;">পিতা</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${voter.f}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:600;">মাতা</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${voter.m}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:600;">ঠিকানা</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${exactAddress}</td>
-                </tr>
-              </tbody>
-            </table>
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:2px;">
+              <table style="flex:1;border-collapse:collapse;" class="compact-slip-table">
+                <tbody>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;width:48px;">নাম</td>
+                    <td style="color:#64748b;width:7px;">:</td>
+                    <td style="font-weight:800;color:#0f172a;font-size:10.5px;">${voter.n}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">ভোটার নং</td>
+                    <td style="color:#64748b;">:</td>
+                    <td style="font-weight:800;color:#0f6b64;">${voter.v}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">জন্ম ও লিঙ্গ</td>
+                    <td style="color:#64748b;">:</td>
+                    <td style="font-weight:600;color:#1e293b;">${toBn(voter.d)} (${genderLabel})</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">পিতা</td>
+                    <td style="color:#64748b;">:</td>
+                    <td style="font-weight:600;color:#1e293b;">${voter.f}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">মাতা</td>
+                    <td style="color:#64748b;">:</td>
+                    <td style="font-weight:600;color:#1e293b;">${voter.m}</td>
+                  </tr>
+                  <tr>
+                    <td style="color:#64748b;font-weight:600;">ঠিকানা</td>
+                    <td style="color:#64748b;">:</td>
+                    <td style="font-weight:600;color:#1e293b;">${exactAddress}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- QR Code Box (Encodes Voter No) -->
+              ${qrDataURL ? `
+                <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:6px;padding:3px;background:#ffffff;flex-shrink:0;">
+                  <img src="${qrDataURL}" alt="QR ${voter.v}" style="width:52px;height:52px;display:block;" />
+                  <span style="font-size:6.8px;font-weight:800;color:#0f6b64;line-height:1;margin-top:2px;">ভোটার QR</span>
+                </div>
+              ` : ''}
+            </div>
           </div>
         </div>
       `;
     }
 
-    // Groups voters into chunks of 4 per A4 page with equal 4 quadrants & dashed scissor cut lines
     function buildA4SheetsHTML(votersList) {
       if (!votersList || !votersList.length) return '';
       const sheets = [];
@@ -1586,7 +1619,6 @@
       return sheets.join('');
     }
 
-    // Direct PDF Download Engine (Fit to A4 Page, 4 Slips per Sheet)
     async function generateDirectA4PDF(votersList, filename = 'voter_slips_A4.pdf') {
       if (!votersList || !votersList.length) {
         showToast('PDF তৈরির জন্য কোনো ভোটার সিলেক্ট করা নেই', 'error');
@@ -1600,7 +1632,6 @@
 
       showToast(`PDF তৈরি হচ্ছে (${toBn(votersList.length)}টি স্লিপ)...`);
 
-      // Build off-screen exact A4 container
       const wrapper = document.createElement('div');
       wrapper.style.position = 'fixed';
       wrapper.style.left = '-9999px';
@@ -1610,7 +1641,6 @@
       wrapper.innerHTML = buildA4SheetsHTML(votersList);
       document.body.appendChild(wrapper);
 
-      // Wait briefly for any images to paint
       await new Promise(resolve => setTimeout(resolve, 350));
 
       const opt = {
@@ -1785,7 +1815,7 @@
       const voter = getVoterById(voterId);
       if (!voter) return;
       activeSlipVoter = voter;
-      document.getElementById('single-slip-preview').innerHTML = `<div class="max-w-[340px] mx-auto">${buildCompactSlipHTML(voter)}</div>`;
+      document.getElementById('single-slip-preview').innerHTML = `<div class="max-w-[345px] mx-auto">${buildCompactSlipHTML(voter)}</div>`;
       const modal = document.getElementById('slip-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
