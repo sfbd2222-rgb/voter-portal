@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>স্মার্ট ভোটার সহায়িকা — ডিজিটাল ভোটার অনুসন্ধান ও স্লিপ ব্যবস্থাপনা</title>
+  <title>স্মার্ট ভোটার সহায়িকা — ডিজিটাল ভোটার অনুসন্ধান ও নির্বাচন ব্যবস্থাপনা</title>
 
   <!-- Google Fonts: Hind Siliguri & Noto Sans Bengali -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,13 +18,6 @@
 
   <!-- SheetJS (XLSX) for Building JSON in Admin -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-
-  <!-- html2canvas + jsPDF for Reliable PNG & Landscape A4 Poster PDF -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-  <!-- QRious for Instant Crisp Canvas QR Code Generation -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
 
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -44,104 +37,22 @@
   <style>
     body {
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
-      background-color: #eef2f6;
+      background-color: #f1f5f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
 
     .glass-card {
-      background: rgba(255, 255, 255, 0.98);
-      border: 1px solid rgba(203, 213, 225, 0.85);
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.9);
     }
 
     .hero-gradient {
-      background: linear-gradient(135deg, #032824 0%, #065f46 58%, #047857 100%);
-    }
-
-    .voter-info-table td {
-      padding: 5px 4px;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: top;
-    }
-
-    .voter-info-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .custom-checkbox {
-      width: 1.15rem;
-      height: 1.15rem;
-      accent-color: #0f6b64;
-      cursor: pointer;
-      border-radius: 0.35rem;
-    }
-
-    /* ===================================================================
-       A4 LANDSCAPE POSTER-STYLE SHEET (297mm x 210mm) - 4 SLIPS PER PAGE
-       =================================================================== */
-    .a4-landscape-sheet {
-      width: 297mm;
-      height: 210mm;
-      background: #ffffff;
-      position: relative;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr 1fr;
-      gap: 4mm;
-      padding: 5mm;
-      box-sizing: border-box;
-      margin: 0 auto;
-      overflow: hidden;
-      page-break-after: always;
-      break-after: page;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
-      border: 1px solid #cbd5e1;
-    }
-
-    .a4-landscape-sheet:last-child {
-      page-break-after: auto;
-      break-after: auto;
-    }
-
-    /* Poster-Style Compact Card with Zero Extra Blank Space */
-    .poster-slip-card {
-      width: 100%;
-      height: 100%;
-      border: 2px solid #0f766e;
-      border-radius: 10px;
-      padding: 6px 8px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: 4px;
-      box-sizing: border-box;
-      overflow: hidden;
-    }
-
-    .poster-info-table td {
-      padding: 1.4px 2px;
-      border-bottom: 1px dashed #e2e8f0;
-      font-size: 9.6px;
-      line-height: 1.2;
-      vertical-align: top;
-    }
-    .poster-info-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    @page {
-      size: A4 landscape;
-      margin: 0;
+      background: linear-gradient(135deg, #022c22 0%, #065f46 55%, #047857 100%);
     }
 
     @media print {
-      html, body {
-        width: 297mm;
-        margin: 0 !important;
-        padding: 0 !important;
-        background: #ffffff !important;
-      }
       body * {
         visibility: hidden;
       }
@@ -152,18 +63,18 @@
         position: absolute;
         left: 0;
         top: 0;
-        width: 297mm;
-        background: #ffffff !important;
+        width: 100%;
+        background: white !important;
         padding: 0 !important;
         margin: 0 !important;
-        display: block !important;
-      }
-      .a4-landscape-sheet {
-        box-shadow: none !important;
-        border: none !important;
       }
       .no-print {
         display: none !important;
+      }
+      .slip-card-print {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        border: 1.5px solid #1e293b !important;
       }
     }
   </style>
@@ -174,177 +85,176 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
 
   <!-- Top Navigation Bar -->
-  <header class="sticky top-0 z-40 hero-gradient text-white shadow-md no-print">
-    <div class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-15 sm:h-16 py-2">
-        <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchTab('search')">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shadow-inner shrink-0">
-            <i data-lucide="vote" class="w-5 h-5 sm:w-6 sm:h-6 text-emerald-300"></i>
+  <header class="sticky top-0 z-40 hero-gradient text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('search')">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shadow-inner">
+            <i data-lucide="vote" class="w-6 h-6 text-emerald-300"></i>
           </div>
-          <div class="min-w-0">
-            <h1 id="header-election-title" class="text-sm sm:text-xl font-bold tracking-tight leading-tight truncate">ইউনিয়ন পরিষদ নির্বাচন</h1>
-            <p id="header-union-subtitle" class="text-[11px] sm:text-xs text-emerald-200/85 truncate">রহিমগঞ্জ ইউনিয়ন পরিষদ, ফুলপুর, ময়মনসিংহ</p>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 id="header-election-title" class="text-base sm:text-xl font-bold tracking-tight leading-none">স্মার্ট ভোটার সহায়িকা</h1>
+            </div>
+            <p id="header-union-subtitle" class="text-xs text-emerald-200/80 mt-0.5">রহিমগঞ্জ ইউনিয়ন পরিষদ</p>
           </div>
         </div>
 
-        <!-- Desktop Nav -->
         <div class="hidden md:flex items-center gap-1 bg-black/20 p-1 rounded-xl border border-white/10">
-          <button onclick="switchTab('search')" data-tab="search" class="nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-white shadow">
+          <button onclick="switchTab('search')" data-tab="search" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-white shadow">
             <i data-lucide="search" class="w-4 h-4"></i> ভোটার অনুসন্ধান
           </button>
-          <button onclick="switchTab('saved')" data-tab="saved" class="nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
-            <i data-lucide="bookmark-check" class="w-4 h-4"></i> সেভকৃত ভোটার
-            <span id="desktop-saved-badge" class="bg-amber-400 text-slate-950 text-[11px] font-extrabold px-1.5 py-0.2 rounded-full">০</span>
-          </button>
-          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
             <i data-lucide="bar-chart-3" class="w-4 h-4"></i> ড্যাশবোর্ড
           </button>
-          <button onclick="switchTab('bulk-print')" data-tab="bulk-print" class="nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
-            <i data-lucide="file-down" class="w-4 h-4"></i> বাল্ক পোস্টার PDF
+          <button onclick="switchTab('bulk-print')" data-tab="bulk-print" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
+            <i data-lucide="printer" class="w-4 h-4"></i> বাল্ক স্লিপ প্রিন্ট
           </button>
-          <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
+          <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all text-emerald-100 hover:bg-white/10">
             <i data-lucide="shield-check" class="w-4 h-4"></i> অ্যাডমিন
           </button>
         </div>
 
-        <!-- Quick Saved Shortcut Button -->
-        <button onclick="switchTab('saved')" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-1.5 rounded-xl shrink-0 transition-all">
-          <i data-lucide="bookmark" class="w-4 h-4 text-amber-300"></i>
+        <div class="flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1.5 rounded-xl">
+          <i data-lucide="check-circle" class="w-4 h-4 text-amber-300"></i>
           <div class="text-right leading-tight">
-            <div class="text-[10px] text-emerald-100/90">সেভ তালিকা</div>
-            <div id="header-saved-stat" class="text-xs sm:text-sm font-extrabold text-amber-300">০ জন</div>
+            <div class="text-[10px] text-emerald-100/80">ভোট দিয়েছেন</div>
+            <div id="header-voted-stat" class="text-xs sm:text-sm font-bold text-amber-300">০ / ০</div>
           </div>
-        </button>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- Main Content Container -->
-  <main class="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 space-y-5 no-print">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
 
     <!-- ==================== TAB 1: VOTER SEARCH & CARDS ==================== -->
-    <section id="tab-search" class="tab-section space-y-4">
+    <section id="tab-search" class="tab-section space-y-5">
 
-      <!-- Candidate Banner -->
-      <div class="hero-gradient rounded-2xl p-4 sm:p-5 text-white shadow-md max-w-2xl mx-auto">
-        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <img id="banner-candidate-photo" src="https://placehold.co/200x220/064e3b/ffffff?text=প্রার্থী"
-            onerror="this.src='https://placehold.co/200x220/064e3b/ffffff?text=প্রার্থী'"
-            alt="প্রার্থীর ছবি"
-            class="w-24 h-28 sm:w-28 sm:h-32 rounded-2xl object-cover border-2 border-amber-300/90 shadow-lg bg-emerald-950 shrink-0" />
-
-          <div class="flex-1 min-w-0 w-full flex flex-col items-center sm:items-start">
-            <span id="banner-election-badge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30">
-              ইউনিয়ন পরিষদ নির্বাচন
-            </span>
-
-            <div class="mt-2.5 flex flex-col items-center sm:items-start gap-1.5">
-              <div class="flex items-center gap-3 bg-white text-slate-900 px-4 py-2 rounded-2xl shadow-md border-2 border-amber-300">
-                <div id="banner-symbol-icon-wrap" class="w-12 h-12 sm:w-14 sm:h-14 flex items-center justify-center text-4xl sm:text-5xl font-bold overflow-hidden shrink-0">
-                  🍍
-                </div>
-                <div class="text-left">
-                  <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-700">নির্বাচনী প্রতীক</div>
-                  <div id="banner-symbol-name" class="text-base sm:text-lg font-extrabold text-emerald-950 leading-tight">আনারস মার্কা</div>
-                </div>
-              </div>
-
-              <h2 id="banner-candidate-name" class="text-xl sm:text-2xl font-extrabold leading-tight text-white mt-1">
-                আলহাজ্ব মোঃ শফিকুল ইসলাম
-              </h2>
+      <!-- Candidate & Campaign Hero Banner -->
+      <div class="hero-gradient rounded-2xl p-4 sm:p-6 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 text-center md:text-left flex-col sm:flex-row">
+            <img id="banner-candidate-photo" src="https://placehold.co/160x160/064e3b/ffffff?text=প্রার্থী"
+              onerror="this.src='https://placehold.co/160x160/064e3b/ffffff?text=প্রার্থী'"
+              alt="প্রার্থীর ছবি"
+              class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-amber-300/80 shadow-md bg-emerald-950" />
+            <div>
+              <span id="banner-election-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-1">
+                ইউনিয়ন পরিষদ নির্বাচন
+              </span>
+              <h2 id="banner-candidate-name" class="text-xl sm:text-2xl font-bold leading-tight">আলহাজ্ব মোঃ শফিকুল ইসলাম</h2>
+              <p id="banner-designation" class="text-xs sm:text-sm text-emerald-100/90 mt-0.5">চেয়ারম্যান পদপ্রার্থী — রহিমগঞ্জ ইউনিয়ন পরিষদ</p>
+              <p id="banner-slogan" class="text-xs text-amber-200/95 italic mt-1">"উন্নয়ন, ন্যায়বিচার ও ডিজিটাল সেবায় আপনার মূল্যবান ভোট ও দোয়া প্রার্থী"</p>
             </div>
+          </div>
 
-            <p id="banner-designation" class="text-xs sm:text-sm text-emerald-100/95 mt-1">
-              চেয়ারম্যান পদপ্রার্থী — রহিমগঞ্জ ইউনিয়ন পরিষদ, ফুলপুর, ময়মনসিংহ
-            </p>
-            <p id="banner-slogan" class="text-xs text-amber-200/95 italic mt-1.5">
-              “উন্নয়ন, ন্যায়বিচার ও ডিজিটাল সেবায় আপনার মূল্যবান ভোট ও দোয়া প্রার্থী”
-            </p>
+          <div class="flex items-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl px-4 py-3 shrink-0">
+            <div id="banner-symbol-icon-wrap" class="w-12 h-12 rounded-xl bg-white text-slate-900 flex items-center justify-center text-2xl font-bold shadow overflow-hidden">
+              🍍
+            </div>
+            <div>
+              <div class="text-[11px] text-emerald-100/80">নির্বাচনী প্রতীক</div>
+              <div id="banner-symbol-name" class="text-base sm:text-lg font-bold text-amber-300">আনারস মার্কা</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Mobile-Friendly Search & Filter Form Card -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 max-w-2xl mx-auto space-y-3.5">
-        <div class="flex items-center gap-2.5 pb-2 border-b border-slate-100">
-          <div class="w-8 h-8 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
-            <i data-lucide="user-search" class="w-4 h-4"></i>
+      <!-- Search & Smart Filter Panel -->
+      <div class="glass-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <i data-lucide="search" class="w-5 h-5 text-emerald-600"></i>
           </div>
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">ভোটার অনুসন্ধান</h2>
-            <p class="text-[11px] text-slate-500">নাম, ভোটার নং, পিতা/মাতা, ঠিকানা বা জন্ম তারিখ লিখে খুঁজুন</p>
-          </div>
-        </div>
-
-        <div class="space-y-2.5">
           <input type="text" id="search-input"
-            placeholder="ভোটারের নাম / ভোটার নং / ঠিকানা লিখুন..."
-            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 focus:border-teal-700 focus:bg-white rounded-xl text-sm font-medium text-slate-900 placeholder-slate-400 outline-none transition-all" />
+            placeholder="ভোটারের নাম, ভোটার নম্বর, পিতা/মাতার নাম, ঠিকানা, ক্রমিক বা জন্ম তারিখ লিখুন..."
+            class="w-full pl-11 pr-24 py-3.5 bg-slate-50 border-2 border-slate-200 focus:border-emerald-600 focus:bg-white rounded-xl text-base font-medium text-slate-900 placeholder-slate-400 outline-none transition-all" />
+          <button id="clear-search-btn" onclick="resetFilters()"
+            class="hidden absolute inset-y-1.5 right-1.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-lg flex items-center gap-1 transition-colors">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i> মুছুন
+          </button>
+        </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <select id="filter-gender" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 focus:border-teal-700 focus:bg-white outline-none">
-              <option value="">পুরুষ / মহিলা সিলেক্ট করুন</option>
-              <option value="পুরুষ">পুরুষ</option>
-              <option value="মহিলা">মহিলা</option>
-            </select>
-
-            <select id="filter-center" disabled class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-medium text-slate-500 focus:border-teal-700 outline-none disabled:opacity-80">
-              <option value="">কেন্দ্র / ইউনিয়ন সিলেক্ট করুন</option>
+        <!-- Dropdown Filters Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div class="lg:col-span-1">
+            <label class="block text-[11px] font-bold text-emerald-700 mb-1 flex items-center gap-1">
+              <i data-lucide="building-2" class="w-3 h-3"></i> কেন্দ্র ক্যাটাগরি
+            </label>
+            <select id="filter-center" disabled class="w-full px-3 py-2 bg-slate-100 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-400 focus:border-emerald-600 outline-none disabled:opacity-75">
+              <option value="">কোনো অপশন নেই</option>
             </select>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <select id="filter-area" disabled class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-medium text-slate-500 focus:border-teal-700 outline-none disabled:opacity-80">
-              <option value="">এলাকা সিলেক্ট করুন</option>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ঠিকানা / এলাকা অনুযায়ী</label>
+            <select id="filter-area" disabled class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-400 focus:border-emerald-600 outline-none disabled:opacity-75">
+              <option value="">কোনো অপশন নেই</option>
             </select>
+          </div>
 
-            <select id="filter-occupation" disabled class="w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-medium text-slate-500 focus:border-teal-700 outline-none disabled:opacity-80">
-              <option value="">পেশা সিলেক্ট করুন</option>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">লিঙ্গ (পুরুষ/মহিলা)</label>
+            <select id="filter-gender" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-emerald-600 outline-none">
+              <option value="">সকল ভোটার</option>
+              <option value="পুরুষ">পুরুষ ভোটার</option>
+              <option value="মহিলা">মহিলা ভোটার</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">পেশা অনুযায়ী</label>
+            <select id="filter-occupation" disabled class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm font-medium text-slate-400 focus:border-emerald-600 outline-none disabled:opacity-75">
+              <option value="">কোনো অপশন নেই</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">ভোট স্ট্যাটাস</label>
+            <select id="filter-vote-status" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-emerald-600 outline-none">
+              <option value="">সবাই (All)</option>
+              <option value="voted">ভোট দিয়েছেন (Voted)</option>
+              <option value="unvoted">ভোট বাকি আছে (Pending)</option>
             </select>
           </div>
         </div>
 
-        <!-- Reset & Search Buttons -->
-        <div class="grid grid-cols-2 gap-3 pt-1">
-          <button type="button" onclick="resetFilters()" class="py-2.5 px-4 bg-[#e11d48] hover:bg-[#be123c] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> রিসেট
-          </button>
-          <button type="button" onclick="applyFilters(); document.getElementById('voter-cards-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });" class="py-2.5 px-4 bg-[#0f6b64] hover:bg-[#0b544e] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-            <i data-lucide="search" class="w-4 h-4"></i> অনুসন্ধান
-          </button>
-        </div>
-
-        <!-- Results Count Strip -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
-            <span class="text-slate-600 font-medium">পাওয়া ফলাফল:</span>
-            <strong id="result-count-badge" class="text-teal-800 font-bold text-sm">০ জন</strong>
-            <button id="clear-search-btn" onclick="resetFilters()" class="hidden ml-1 text-rose-600 font-bold underline">মুছুন</button>
+        <!-- Results Summary -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2 text-sm">
+            <span class="inline-flex items-center justify-center w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span class="text-slate-600">ফলাফল পাওয়া গেছে:</span>
+            <strong id="result-count-badge" class="text-emerald-700 font-bold text-base">০ জন</strong>
+            <span id="active-family-filter-tag" class="hidden inline-flex items-center gap-1.5 bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full">
+              <span>একই পরিবারের তালিকা</span>
+              <button onclick="clearFamilyFilter()" class="hover:text-rose-600"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i></button>
+            </span>
           </div>
-          <span id="active-family-filter-tag" class="hidden inline-flex items-center gap-1 bg-amber-100 text-amber-900 font-bold px-2.5 py-0.5 rounded-full">
-            <span>একই পরিবারের তালিকা</span>
-            <button onclick="clearFamilyFilter()" class="hover:text-rose-600"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i></button>
-          </span>
+
+          <button onclick="resetFilters()" class="text-xs font-semibold text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> রিসেট ফিল্টার
+          </button>
         </div>
       </div>
 
-      <!-- Clean Voter Cards Grid -->
-      <div id="voter-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-6xl mx-auto"></div>
+      <!-- Voter Cards Grid -->
+      <div id="voter-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
       <!-- Empty State -->
-      <div id="empty-state" class="glass-card rounded-2xl p-10 text-center space-y-3 max-w-2xl mx-auto">
+      <div id="empty-state" class="glass-card rounded-2xl p-10 text-center space-y-3">
         <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
           <i data-lucide="inbox" class="w-8 h-8"></i>
         </div>
         <h3 id="empty-state-title" class="text-lg font-bold text-slate-800">কোনো ভোটার ডাটা পাওয়া যায়নি</h3>
         <p id="empty-state-desc" class="text-sm text-slate-500 max-w-lg mx-auto">
-          বর্তমানে কোনো ভোটার তালিকা যুক্ত করা নেই অথবা আপনার ফিল্টারের সাথে কোনো ভোটার মেলেনি।
+          বর্তমানে কোনো ভোটার তালিকা যুক্ত করা নেই। ডাটা যুক্ত হলে কেন্দ্র ও ভোটারের তালিকা এখানে দেখা যাবে।
         </p>
       </div>
 
       <!-- Pagination Controls -->
-      <div id="pagination-controls" class="hidden flex-wrap items-center justify-between gap-3 glass-card rounded-2xl px-4 py-3 shadow-sm max-w-6xl mx-auto">
+      <div id="pagination-controls" class="hidden flex-wrap items-center justify-between gap-3 glass-card rounded-2xl px-4 py-3 shadow-sm">
         <div class="text-xs sm:text-sm text-slate-600 font-medium" id="pagination-info">
           দেখানো হচ্ছে ০ - ০ (মোট ০)
         </div>
@@ -362,74 +272,12 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 2: SAVED VOTERS & LANDSCAPE POSTER PDF ==================== -->
-    <section id="tab-saved" class="tab-section hidden space-y-4 max-w-6xl mx-auto">
-      <div class="glass-card rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
-              <i data-lucide="bookmark-check" class="w-6 h-6"></i>
-            </div>
-            <div>
-              <h2 class="text-lg sm:text-xl font-bold text-slate-900">সেভকৃত ভোটার ও পোস্টার PDF ডাউনলোড</h2>
-              <p class="text-xs sm:text-sm text-slate-500">A4 ল্যান্ডস্কেপ পোস্টার স্টাইলে প্রতি পেজে ৪টি স্লিপ (QR কোডসহ) PDF ডাউনলোড বা প্রিন্ট করুন</p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="downloadSelectedSavedPDF()" id="btn-pdf-selected-saved" class="px-4 py-2.5 bg-[#0f6b64] hover:bg-[#0b544e] disabled:opacity-40 text-white font-bold text-xs sm:text-sm rounded-xl shadow flex items-center gap-2 transition-all">
-              <i data-lucide="file-down" class="w-4 h-4"></i>
-              <span>পোস্টার PDF (<span id="selected-saved-count-pdf">০</span>)</span>
-            </button>
-            <button onclick="printSelectedSavedVoters()" id="btn-print-selected-saved" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-900 disabled:opacity-40 text-white font-bold text-xs sm:text-sm rounded-xl shadow flex items-center gap-1.5 transition-all">
-              <i data-lucide="printer" class="w-4 h-4"></i>
-              <span>প্রিন্ট (<span id="selected-saved-count">০</span>)</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Selection Control Bar -->
-        <div id="saved-toolbar" class="hidden flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 bg-slate-50/80 p-3 rounded-xl">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-            <input type="checkbox" id="select-all-saved-checkbox" onchange="toggleSelectAllSaved(this.checked)" class="custom-checkbox" />
-            <span class="text-xs sm:text-sm font-bold text-slate-800">সবগুলো সিলেক্ট করুন (<span id="total-saved-count-label">০</span> জন)</span>
-          </label>
-
-          <div class="flex items-center gap-2">
-            <button onclick="removeSelectedSavedVoters()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-lg flex items-center gap-1 transition-colors">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> সিলেক্ট করা মুছুন
-            </button>
-            <button onclick="clearAllSavedVoters()" class="px-3 py-1.5 bg-slate-200/70 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg transition-colors">
-              সব মুছুন
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Saved Voters Grid -->
-      <div id="saved-voters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-
-      <!-- Empty Saved State -->
-      <div id="saved-empty-state" class="glass-card rounded-2xl p-10 text-center space-y-3 max-w-xl mx-auto">
-        <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-          <i data-lucide="bookmark" class="w-8 h-8"></i>
-        </div>
-        <h3 class="text-lg font-bold text-slate-800">এখনো কোনো ভোটার সেভ করা হয়নি</h3>
-        <p class="text-sm text-slate-500">
-          ভোটার অনুসন্ধান পেজ থেকে যেকোনো ভোটার কার্ডের নিচে থাকা <strong>"সেভ করুন"</strong> বাটনে ক্লিক করলে এখানে জমা হবে এবং পোস্টার স্টাইল PDF ডাউনলোড করতে পারবেন।
-        </p>
-        <button onclick="switchTab('search')" class="mt-2 px-5 py-2.5 bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs sm:text-sm font-bold rounded-xl shadow inline-flex items-center gap-1.5">
-          <i data-lucide="search" class="w-4 h-4"></i> ভোটার অনুসন্ধানে যান
-        </button>
-      </div>
-    </section>
-
-    <!-- ==================== TAB 3: ANALYTICS & DASHBOARD ==================== -->
+    <!-- ==================== TAB 2: ANALYTICS & DASHBOARD ==================== -->
     <section id="tab-dashboard" class="tab-section hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ভোটার পরিসংখ্যান ও ড্যাশবোর্ড</h2>
-          <p class="text-sm text-slate-500">কেন্দ্র, ঠিকানা/এলাকা, পেশা ও বয়স ভিত্তিক ভোটার বিশ্লেষণ</p>
+          <p class="text-sm text-slate-500">কেন্দ্র, ঠিকানা/এলাকা, পেশা, বয়স এবং ভোট কাস্টিংয়ের রিয়েল-টাইম বিশ্লেষণ</p>
         </div>
         <span id="dash-union-tag" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold self-start">
           <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> রহিমগঞ্জ ইউনিয়ন পরিষদ
@@ -445,7 +293,7 @@
             </div>
           </div>
           <div id="kpi-total-voters" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">০</div>
-          <div class="text-xs text-emerald-600 font-medium mt-1">নিবন্ধিত ভোটার</div>
+          <div class="text-xs text-emerald-600 font-medium mt-1">মোট ভোটার</div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-blue-600 shadow-sm">
@@ -461,13 +309,13 @@
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-500 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-500">সেভকৃত ভোটার</span>
+            <span class="text-xs font-semibold text-slate-500">কাস্টিং ভোট (ভোট দিয়েছেন)</span>
             <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
             </div>
           </div>
-          <div id="kpi-saved-count" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-2">০</div>
-          <div class="text-xs text-slate-500 font-medium mt-1">প্রিন্টের জন্য সংরক্ষিত</div>
+          <div id="kpi-voted-count" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-2">০</div>
+          <div id="kpi-voted-percent" class="text-xs text-slate-500 font-medium mt-1">কাস্টিং হার: ০%</div>
         </div>
 
         <div class="glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-purple-600 shadow-sm">
@@ -509,7 +357,8 @@
                 <th class="py-3 px-4 rounded-tl-xl">কেন্দ্র ক্যাটাগরি</th>
                 <th class="py-3 px-4 text-right">মোট ভোটার</th>
                 <th class="py-3 px-4 text-right">পুরুষ</th>
-                <th class="py-3 px-4 text-right rounded-tr-xl">মহিলা</th>
+                <th class="py-3 px-4 text-right">মহিলা</th>
+                <th class="py-3 px-4 text-right rounded-tr-xl">কাস্টিং ভোট</th>
               </tr>
             </thead>
             <tbody id="center-summary-tbody" class="divide-y divide-slate-100"></tbody>
@@ -526,7 +375,8 @@
                 <th class="py-3 px-4 rounded-tl-xl">ঠিকানা / ভোটার এলাকা</th>
                 <th class="py-3 px-4 text-right">মোট ভোটার</th>
                 <th class="py-3 px-4 text-right">পুরুষ</th>
-                <th class="py-3 px-4 text-right rounded-tr-xl">মহিলা</th>
+                <th class="py-3 px-4 text-right">মহিলা</th>
+                <th class="py-3 px-4 text-right rounded-tr-xl">কাস্টিং ভোট</th>
               </tr>
             </thead>
             <tbody id="ward-summary-tbody" class="divide-y divide-slate-100"></tbody>
@@ -535,22 +385,17 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: BULK LANDSCAPE POSTER PDF & PRINT ==================== -->
+    <!-- ==================== TAB 3: BULK A4 SLIP PRINT GENERATOR ==================== -->
     <section id="tab-bulk-print" class="tab-section hidden space-y-5">
       <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl font-bold text-slate-900">বাল্ক পোস্টার-স্টাইল ভোটার স্লিপ PDF ও প্রিন্ট</h2>
-            <p class="text-xs sm:text-sm text-slate-500">A4 ল্যান্ডস্কেপ (আড়াআড়ি) পোস্টার স্টাইলে প্রতি পেজে ৪টি স্লিপ ও ভোটার নং QR কোডসহ PDF ডাউনলোড বা প্রিন্ট করুন</p>
+            <h2 class="text-xl font-bold text-slate-900">কেন্দ্র ও এলাকাভিত্তিক বাল্ক ভোটার স্লিপ প্রিন্ট (A4 সাইজ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">প্রতি A4 পৃষ্ঠায় ৮টি করে ভোটার স্লিপ সাজিয়ে এক ক্লিকে প্রিন্ট বা PDF সেভ করুন</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="downloadBulkPDF()" id="btn-bulk-pdf-download" class="px-4 py-2.5 bg-[#0f6b64] hover:bg-[#0b544e] text-white font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-              <i data-lucide="file-down" class="w-4 h-4"></i> পোস্টার PDF ডাউনলোড
-            </button>
-            <button onclick="printBulkSlips()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
-              <i data-lucide="printer" class="w-4 h-4"></i> প্রিন্ট
-            </button>
-          </div>
+          <button onclick="printBulkSlips()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all">
+            <i data-lucide="printer" class="w-4 h-4"></i> A4 স্লিপ প্রিন্ট / PDF করুন
+          </button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
@@ -572,7 +417,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">ক্রমিক নং (শেষ - সর্বোচ্চ ২০০)</label>
-            <input type="number" id="bulk-end" value="16" min="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium" />
+            <input type="number" id="bulk-end" value="24" min="1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium" />
           </div>
         </div>
 
@@ -586,15 +431,13 @@
         </div>
       </div>
 
-      <!-- A4 Landscape Poster Sheet Preview Wrapper -->
-      <div class="overflow-x-auto pb-4">
-        <div id="bulk-slips-container" class="flex flex-col items-center gap-6"></div>
-      </div>
+      <div id="bulk-slips-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== TAB 5: ADMIN (BUILD & DOWNLOAD JSON) ==================== -->
+    <!-- ==================== TAB 4: ADMIN (ONLY BUILD & DOWNLOAD JSON) ==================== -->
     <section id="tab-admin" class="tab-section hidden space-y-6">
 
+      <!-- Admin Password Lock Screen -->
       <div id="admin-lock-screen" class="glass-card rounded-2xl p-8 max-w-md mx-auto text-center space-y-4 shadow-md my-6">
         <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
           <i data-lucide="lock" class="w-7 h-7"></i>
@@ -609,6 +452,7 @@
         </button>
       </div>
 
+      <!-- Unlocked Admin Content (Only Build & Download JSON) -->
       <div id="admin-unlocked-content" class="hidden space-y-6">
         <div class="glass-card rounded-2xl p-5 sm:p-6 border-2 border-emerald-500/30 shadow-md space-y-4">
           <div class="flex items-start justify-between gap-3">
@@ -677,66 +521,58 @@
   </main>
 
   <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1.5 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print">
-    <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-emerald-700 bg-emerald-50 font-bold text-[11px]">
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print">
+    <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-emerald-700 bg-emerald-50 font-bold text-[11px]">
       <i data-lucide="search" class="w-5 h-5 mb-0.5"></i> অনুসন্ধান
     </button>
-    <button onclick="switchTab('saved')" data-tab="saved" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold text-[11px]">
-      <i data-lucide="bookmark-check" class="w-5 h-5 mb-0.5"></i>
-      <span>সেভকৃত</span>
-      <span id="mobile-saved-badge" class="hidden absolute top-1 right-2 bg-amber-500 text-white text-[9px] font-extrabold px-1 rounded-full">০</span>
-    </button>
-    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold text-[11px]">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 font-semibold text-[11px]">
       <i data-lucide="bar-chart-3" class="w-5 h-5 mb-0.5"></i> ড্যাশবোর্ড
     </button>
-    <button onclick="switchTab('bulk-print')" data-tab="bulk-print" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold text-[11px]">
-      <i data-lucide="file-down" class="w-5 h-5 mb-0.5"></i> পোস্টার PDF
+    <button onclick="switchTab('bulk-print')" data-tab="bulk-print" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 font-semibold text-[11px]">
+      <i data-lucide="printer" class="w-5 h-5 mb-0.5"></i> স্লিপ প্রিন্ট
     </button>
-    <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold text-[11px]">
+    <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 font-semibold text-[11px]">
       <i data-lucide="shield-check" class="w-5 h-5 mb-0.5"></i> অ্যাডমিন
     </button>
   </nav>
 
-  <!-- ==================== VOTER SLIP MODAL (SINGLE PHOTO PNG + PDF + SHARE) ==================== -->
-  <div id="slip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-3.5 sm:p-4 no-print">
+  <!-- ==================== VOTER SLIP MODAL ==================== -->
+  <div id="slip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200">
-      <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <i data-lucide="image" class="w-4 h-4 text-emerald-400"></i>
-          <span class="font-bold text-sm">ভোটার স্লিপ — ছবি (PNG) ও শেয়ার</span>
+          <i data-lucide="ticket" class="w-5 h-5 text-emerald-400"></i>
+          <span class="font-bold text-sm">ডিজিটাল ভোটার স্লিপ</span>
         </div>
         <button onclick="closeSlipModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="p-3.5 sm:p-4 bg-slate-100 max-h-[75vh] overflow-y-auto">
-        <div id="single-slip-preview"></div>
+      <div class="p-4 sm:p-5 bg-slate-100 max-h-[75vh] overflow-y-auto">
+        <div id="single-slip-preview" class="bg-white border-2 border-slate-800 rounded-xl p-4 shadow-sm text-slate-900"></div>
       </div>
 
-      <div class="p-3.5 bg-white border-t border-slate-100 grid grid-cols-2 gap-2">
-        <button onclick="downloadSingleSlipPNG()" id="btn-single-png" class="py-2.5 px-3 bg-[#0f6b64] hover:bg-[#0b544e] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow">
-          <i data-lucide="image-down" class="w-4 h-4"></i> ছবি (PNG) ডাউনলোড
+      <div class="p-4 bg-white border-t border-slate-100 grid grid-cols-3 gap-2">
+        <button onclick="printSingleSlip()" class="py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="printer" class="w-4 h-4"></i> প্রিন্ট
         </button>
-        <button onclick="downloadSingleSlipPDF()" id="btn-single-pdf" class="py-2.5 px-3 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow">
-          <i data-lucide="file-down" class="w-4 h-4"></i> পোস্টার PDF
+        <button onclick="shareSlipWhatsApp()" class="py-2.5 px-3 bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="share-2" class="w-4 h-4"></i> WhatsApp
         </button>
-        <button onclick="shareSlipSMS()" class="py-2.5 px-3 bg-[#e11d48] hover:bg-[#be123c] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow">
-          <i data-lucide="message-square" class="w-4 h-4"></i> SMS পাঠান
-        </button>
-        <button onclick="shareSlipWhatsApp()" class="py-2.5 px-3 bg-[#1e3a5f] hover:bg-[#162b47] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 shadow">
-          <i data-lucide="share-2" class="w-4 h-4"></i> WhatsApp শেয়ার
+        <button onclick="shareSlipSMS()" class="py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5 shadow">
+          <i data-lucide="message-square" class="w-4 h-4"></i> SMS
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Hidden Print Area -->
+  <!-- Hidden Print Container -->
   <div id="print-area" class="hidden"></div>
 
   <script>
     // =========================================================================
-    // 1. STATE & SAVED VOTERS STORAGE
+    // 1. STATE (PASSWORD HASH LOADED FROM admin_auth.json)
     // =========================================================================
     let expectedAdminHash = "";
 
@@ -747,28 +583,8 @@
     let activeFamilyFilter = null;
     let activeSlipVoter = null;
 
-    const STORAGE_SAVED_KEY = 'smart_voter_saved_records_v2';
-    let savedVotersMap = new Map();
-    let selectedForPrintIds = new Set();
-
-    function loadSavedVotersFromStorage() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_SAVED_KEY) || '[]');
-        if (Array.isArray(raw)) {
-          raw.forEach(item => {
-            if (item && item.id) {
-              savedVotersMap.set(item.id, item);
-              selectedForPrintIds.add(item.id);
-            }
-          });
-        }
-      } catch (e) {}
-    }
-
-    function persistSavedVoters() {
-      localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify([...savedVotersMap.values()]));
-      updateSavedCounters();
-    }
+    const STORAGE_VOTED_KEY = 'smart_voter_cast_ids_v1';
+    let votedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_VOTED_KEY) || '[]'));
 
     let siteConfig = {
       electionName: "ইউনিয়ন পরিষদ নির্বাচন",
@@ -778,7 +594,7 @@
       symbolName: "আনারস মার্কা",
       symbolEmoji: "🍍",
       symbolImg: "",
-      candidateImg: "https://placehold.co/200x240/064e3b/ffffff?text=প্রার্থী",
+      candidateImg: "https://placehold.co/160x160/064e3b/ffffff?text=প্রার্থী",
       slogan: "উন্নয়ন, ন্যায়বিচার ও ডিজিটাল সেবায় আপনার মূল্যবান ভোট ও দোয়া প্রার্থী"
     };
 
@@ -801,7 +617,7 @@
     }
 
     // =========================================================================
-    // 2. BENGALI, TEXT & QR CODE HELPERS
+    // 2. BENGALI & TEXT HELPERS
     // =========================================================================
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     function toBn(num) {
@@ -810,29 +626,6 @@
     }
     function toEn(str) {
       return String(str || '').replace(/[০-৯]/g, d => bnDigits.indexOf(d));
-    }
-
-    const qrCache = new Map();
-    function getVoterQRDataURL(voterNo) {
-      const cleanVal = String(voterNo || 'N/A').trim();
-      if (qrCache.has(cleanVal)) return qrCache.get(cleanVal);
-
-      try {
-        if (typeof QRious !== 'undefined') {
-          const qr = new QRious({
-            value: cleanVal,
-            size: 160,
-            level: 'M',
-            padding: 2,
-            background: '#ffffff',
-            foreground: '#0f172a'
-          });
-          const dataUrl = qr.toDataURL('image/png');
-          qrCache.set(cleanVal, dataUrl);
-          return dataUrl;
-        }
-      } catch (e) {}
-      return '';
     }
 
     function normalizeBn(str) {
@@ -885,7 +678,7 @@
     }
 
     // =========================================================================
-    // 3. REMOTE CONFIG & REMOTE VOTER JSON LOADER
+    // 3. REMOTE CONFIG & REMOTE VOTER JSON LOADER (NO FALLBACK DATA)
     // =========================================================================
     async function loadRemoteSiteConfig() {
       try {
@@ -908,15 +701,15 @@
       document.getElementById('banner-election-badge').textContent = siteConfig.electionName;
       document.getElementById('banner-candidate-name').textContent = siteConfig.candidateName;
       document.getElementById('banner-designation').textContent = `${siteConfig.designation} — ${siteConfig.unionName}`;
-      document.getElementById('banner-slogan').textContent = `“${siteConfig.slogan}”`;
+      document.getElementById('banner-slogan').textContent = `"${siteConfig.slogan}"`;
       document.getElementById('banner-symbol-name').textContent = siteConfig.symbolName;
-      document.getElementById('banner-candidate-photo').src = siteConfig.candidateImg || 'https://placehold.co/200x240/064e3b/ffffff?text=প্রার্থী';
+      document.getElementById('banner-candidate-photo').src = siteConfig.candidateImg || 'https://placehold.co/160x160/064e3b/ffffff?text=প্রার্থী';
 
       const symbolWrap = document.getElementById('banner-symbol-icon-wrap');
       if (siteConfig.symbolImg) {
-        symbolWrap.innerHTML = `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span class=\'text-4xl sm:text-5xl\'>${siteConfig.symbolEmoji}</span>'" class="w-full h-full object-contain" />`;
+        symbolWrap.innerHTML = `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.textContent='${siteConfig.symbolEmoji}'" class="w-full h-full object-contain p-1" />`;
       } else {
-        symbolWrap.innerHTML = `<span class="text-4xl sm:text-5xl leading-none">${siteConfig.symbolEmoji || '🍍'}</span>`;
+        symbolWrap.textContent = siteConfig.symbolEmoji || '🍍';
       }
       lucide.createIcons();
     }
@@ -969,10 +762,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      loadSavedVotersFromStorage();
-      updateSavedCounters();
       lucide.createIcons();
-
       await Promise.all([loadRemoteSiteConfig(), loadAdminAuthFromJSON()]);
 
       const files = await discoverDataJsonFiles();
@@ -999,6 +789,7 @@
       const deduped = deduplicateVotersList(combined);
       allVoters = deduped.uniqueList;
       populateFilterDropdowns();
+      updateVotedCounters();
       applyFilters();
     });
 
@@ -1067,20 +858,20 @@
       const occSel = document.getElementById('filter-occupation');
 
       if (!allVoters.length) {
-        centerSel.innerHTML = '<option value="">কেন্দ্র / ইউনিয়ন সিলেক্ট করুন</option>';
+        centerSel.innerHTML = '<option value="">কোনো অপশন নেই</option>';
         centerSel.disabled = true;
-        centerSel.className = 'w-full px-3.5 py-2.5 bg-slate-100 border border-slate-300 rounded-xl text-sm font-medium text-slate-500 focus:border-teal-700 outline-none disabled:opacity-80';
+        centerSel.className = 'w-full px-3 py-2 bg-slate-100 border-2 border-slate-200 rounded-xl text-sm font-bold text-slate-400 outline-none';
 
         bulkCenterSel.innerHTML = '<option value="">কোনো অপশন নেই</option>';
         bulkCenterSel.disabled = true;
 
-        areaSel.innerHTML = '<option value="">এলাকা সিলেক্ট করুন</option>';
+        areaSel.innerHTML = '<option value="">কোনো অপশন নেই</option>';
         areaSel.disabled = true;
 
         bulkAreaSel.innerHTML = '<option value="">কোনো অপশন নেই</option>';
         bulkAreaSel.disabled = true;
 
-        occSel.innerHTML = '<option value="">পেশা সিলেক্ট করুন</option>';
+        occSel.innerHTML = '<option value="">কোনো অপশন নেই</option>';
         occSel.disabled = true;
         return;
       }
@@ -1089,8 +880,8 @@
       const occs = [...new Set(allVoters.map(x => x.o).filter(Boolean))].sort();
 
       centerSel.disabled = false;
-      centerSel.className = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:border-teal-700 focus:bg-white outline-none';
-      centerSel.innerHTML = '<option value="">সকল কেন্দ্র / ইউনিয়ন</option>';
+      centerSel.className = 'w-full px-3 py-2 bg-emerald-50/70 border-2 border-emerald-200 rounded-xl text-sm font-bold text-emerald-950 focus:border-emerald-600 outline-none';
+      centerSel.innerHTML = '<option value="">সকল কেন্দ্র (All)</option>';
 
       bulkCenterSel.disabled = false;
       bulkCenterSel.className = 'w-full px-3 py-2 bg-emerald-50/70 border border-emerald-200 rounded-xl text-sm font-bold text-emerald-950';
@@ -1103,13 +894,13 @@
       });
 
       areaSel.disabled = false;
-      areaSel.className = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:border-teal-700 focus:bg-white outline-none';
+      areaSel.className = 'w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-emerald-600 outline-none';
       bulkAreaSel.disabled = false;
       bulkAreaSel.className = 'w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium';
       updateAreaDropdownByCenter('');
 
       occSel.disabled = false;
-      occSel.className = 'w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:border-teal-700 focus:bg-white outline-none';
+      occSel.className = 'w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:border-emerald-600 outline-none';
       occSel.innerHTML = '<option value="">সকল পেশা</option>';
       occs.forEach(o => {
         occSel.innerHTML += `<option value="${o}">${o}</option>`;
@@ -1123,7 +914,7 @@
 
       const areaSel = document.getElementById('filter-area');
       const prev = areaSel.value;
-      areaSel.innerHTML = '<option value="">সকল এলাকা</option>';
+      areaSel.innerHTML = '<option value="">সকল ঠিকানা / এলাকা</option>';
       areas.forEach(ar => {
         areaSel.innerHTML += `<option value="${ar}">${ar}</option>`;
       });
@@ -1153,7 +944,7 @@
       applyFilters();
     });
 
-    ['filter-area', 'filter-gender', 'filter-occupation'].forEach(id => {
+    ['filter-area', 'filter-gender', 'filter-occupation', 'filter-vote-status'].forEach(id => {
       document.getElementById(id).addEventListener('change', () => {
         activeFamilyFilter = null;
         document.getElementById('active-family-filter-tag').classList.add('hidden');
@@ -1176,9 +967,10 @@
       const area = document.getElementById('filter-area').value;
       const gender = document.getElementById('filter-gender').value;
       const occ = document.getElementById('filter-occupation').value;
+      const status = document.getElementById('filter-vote-status').value;
 
       const clearBtn = document.getElementById('clear-search-btn');
-      if (queryRaw || center || area || gender || occ || activeFamilyFilter) {
+      if (queryRaw || center || area || gender || occ || status || activeFamilyFilter) {
         clearBtn.classList.remove('hidden');
       } else {
         clearBtn.classList.add('hidden');
@@ -1194,6 +986,8 @@
         if (area && (voter.ar || voter.a) !== area) return false;
         if (gender && voter.g !== gender) return false;
         if (occ && voter.o !== occ) return false;
+        if (status === 'voted' && !votedSet.has(voter.id)) return false;
+        if (status === 'unvoted' && votedSet.has(voter.id)) return false;
         if (queryNorm && !voter._searchIndex.includes(queryNorm)) return false;
         return true;
       });
@@ -1212,20 +1006,20 @@
         document.getElementById('filter-occupation').value = '';
       }
       document.getElementById('filter-gender').value = '';
+      document.getElementById('filter-vote-status').value = '';
       activeFamilyFilter = null;
       document.getElementById('active-family-filter-tag').classList.add('hidden');
       applyFilters();
     }
 
     function filterByFamily(voterId) {
-      const target = getVoterById(voterId);
+      const target = allVoters.find(v => v.id === voterId);
       if (!target) return;
       activeFamilyFilter = {
         f: normalizeBn(target.f),
         m: normalizeBn(target.m),
         ar: target.ar || target.a
       };
-      switchTab('search');
       document.getElementById('active-family-filter-tag').classList.remove('hidden');
       applyFilters();
       window.scrollTo({ top: 180, behavior: 'smooth' });
@@ -1245,126 +1039,6 @@
         renderVoterCards();
         window.scrollTo({ top: 180, behavior: 'smooth' });
       }
-    }
-
-    function buildVoterCardHTML(v, options = { isSavedTab: false }) {
-      const isSaved = savedVotersMap.has(v.id);
-      const isChecked = selectedForPrintIds.has(v.id);
-      const exactAddress = v.a || v.ar || 'ঠিকানা উল্লেখ নেই';
-      const areaDisplay = v.ar || v.a || 'এলাকা উল্লেখ নেই';
-      const centerDisplay = v.c || 'কেন্দ্র উল্লেখ নেই';
-      const genderLabel = v.g || 'অনির্ধারিত';
-
-      return `
-        <div class="bg-white rounded-2xl p-4 shadow-sm border ${isSaved ? 'border-emerald-600/80 ring-1 ring-emerald-500/25' : 'border-slate-200/90'} flex flex-col justify-between space-y-3 transition-all">
-
-          ${options.isSavedTab ? `
-            <div class="flex items-center justify-between bg-emerald-50/90 border border-emerald-200 rounded-xl px-3 py-2">
-              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSavedSelection('${v.id}', this.checked)" class="custom-checkbox" />
-                <span class="text-xs font-extrabold text-emerald-950">PDF / প্রিন্ট সিলেক্ট</span>
-              </label>
-              <button onclick="toggleSaveVoter('${v.id}')" class="text-rose-600 hover:text-rose-800 text-xs font-bold flex items-center gap-1">
-                <i data-lucide="x-circle" class="w-3.5 h-3.5"></i> বাদ দিন
-              </button>
-            </div>
-          ` : ''}
-
-          <!-- Top Action Bar -->
-          <div class="grid grid-cols-3 gap-2">
-            <button onclick="openSlipModal('${v.id}')" class="py-2 px-2 bg-[#0f6b64] hover:bg-[#0b544e] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-              <i data-lucide="image" class="w-3.5 h-3.5"></i> স্লিপ / ছবি
-            </button>
-            <button onclick="quickShareSMS('${v.id}')" class="py-2 px-2 bg-[#e11d48] hover:bg-[#be123c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-              <i data-lucide="message-square" class="w-3.5 h-3.5"></i> SMS
-            </button>
-            <button onclick="quickShareWhatsApp('${v.id}')" class="py-2 px-2 bg-[#1e3a5f] hover:bg-[#162b47] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition-colors">
-              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> শেয়ার
-            </button>
-          </div>
-
-          <!-- Center Location Bar -->
-          <div class="bg-[#1b4332] text-white rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
-            <span class="truncate">ভোট কেন্দ্র: ${centerDisplay}</span>
-          </div>
-
-          <!-- Voter Information Block with Serial Badge -->
-          <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3">
-            <div class="flex items-start justify-between gap-2 pb-2 mb-1.5 border-b border-slate-200">
-              <div>
-                <div class="text-xs font-extrabold text-[#0f6b64]">ভোটারের তথ্য</div>
-                <div class="text-[11px] text-slate-500 font-medium">${siteConfig.unionName}</div>
-              </div>
-              <div class="bg-[#e11d48] text-white rounded-xl px-2.5 py-1 text-center shrink-0 shadow-sm">
-                <div class="text-[9px] font-bold leading-none opacity-90">সিরিয়াল নং</div>
-                <div class="text-sm font-extrabold leading-tight mt-0.5">${v.s}</div>
-              </div>
-            </div>
-
-            <table class="w-full text-xs sm:text-[13px] voter-info-table">
-              <tbody>
-                <tr>
-                  <td class="text-slate-500 font-semibold w-24">নাম</td>
-                  <td class="text-slate-600 w-3">:</td>
-                  <td class="font-bold text-slate-900 text-sm">${v.n}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">ভোটার নং</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-bold text-teal-800 select-all">${v.v}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">লিঙ্গ</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${genderLabel}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">জন্ম তারিখ</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${toBn(v.d)} ${v.age ? `(${toBn(v.age)} বছর)` : ''}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">পিতা</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${v.f}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">মাতা</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${v.m}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">পেশা</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${v.o}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">ঠিকানা</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${exactAddress}</td>
-                </tr>
-                <tr>
-                  <td class="text-slate-500 font-semibold">এলাকা</td>
-                  <td class="text-slate-600">:</td>
-                  <td class="font-semibold text-slate-800">${areaDisplay}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Footer Bar -->
-          <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <button onclick="filterByFamily('${v.id}')" class="py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition-colors">
-              <i data-lucide="users" class="w-3.5 h-3.5"></i> পরিবার দেখুন
-            </button>
-            <button onclick="toggleSaveVoter('${v.id}')" class="py-2 px-2.5 ${isSaved ? 'bg-[#0f6b64] text-white shadow-sm' : 'bg-slate-100 hover:bg-emerald-50 text-slate-800 hover:text-emerald-900 border border-slate-200'} text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition-all">
-              <i data-lucide="${isSaved ? 'bookmark-check' : 'bookmark'}" class="w-3.5 h-3.5"></i> ${isSaved ? 'সেভ করা আছে ✓' : 'সেভ করুন'}
-            </button>
-          </div>
-
-        </div>
-      `;
     }
 
     function renderVoterCards() {
@@ -1394,384 +1068,169 @@
       document.getElementById('prev-page-btn').disabled = currentPage <= 1;
       document.getElementById('next-page-btn').disabled = currentPage >= totalPages;
 
-      grid.innerHTML = slice.map(v => buildVoterCardHTML(v, { isSavedTab: false })).join('');
+      grid.innerHTML = slice.map(v => {
+        const isVoted = votedSet.has(v.id);
+        const exactAddress = v.a || v.ar || 'ঠিকানা উল্লেখ নেই';
+        const centerDisplay = v.c || 'কেন্দ্র উল্লেখ নেই';
+        const genderLabel = v.g || 'লিঙ্গ অনির্ধারিত';
+        const genderBadge = v.g === 'মহিলা'
+          ? 'bg-pink-50 text-pink-700 border-pink-200'
+          : (v.g === 'পুরুষ' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+
+        return `
+          <div class="glass-card rounded-2xl p-4 shadow-sm hover:shadow-md transition-all flex flex-col justify-between border ${isVoted ? 'border-emerald-500 bg-emerald-50/30' : 'border-slate-200/90'}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                  ক্রমিক #${v.s}
+                </span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${genderBadge}">
+                  ${genderLabel}
+                </span>
+              </div>
+
+              <h3 class="text-lg font-bold text-slate-900 leading-snug">${v.n}</h3>
+              <div class="flex items-center gap-2 mt-1 mb-3">
+                <span class="text-xs font-semibold text-slate-500">ভোটার নং:</span>
+                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded select-all">${v.v}</span>
+              </div>
+
+              <div class="space-y-1.5 text-xs sm:text-sm text-slate-700 bg-slate-50/90 rounded-xl p-3 border border-slate-100">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">পিতা:</span>
+                  <span class="font-semibold text-right">${v.f}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">মাতা:</span>
+                  <span class="font-semibold text-right">${v.m}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">পেশা ও বয়স:</span>
+                  <span class="font-semibold text-right">${v.o} ${v.age ? `(${toBn(v.age)} বছর)` : ''}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">জন্ম তারিখ:</span>
+                  <span class="font-semibold text-slate-800 text-right">${toBn(v.d)}</span>
+                </div>
+                <div class="flex justify-between gap-2 pt-1 border-t border-slate-200/60">
+                  <span class="text-slate-500 shrink-0">ঠিকানা:</span>
+                  <span class="font-semibold text-slate-800 text-right">${exactAddress}</span>
+                </div>
+                <div class="flex justify-between gap-2 pt-1 border-t border-slate-200/60">
+                  <span class="text-emerald-700 font-semibold shrink-0">কেন্দ্র:</span>
+                  <span class="font-bold text-emerald-900 text-right">${centerDisplay}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 mt-3.5 pt-2.5 border-t border-slate-100">
+              <button onclick="openSlipModal('${v.id}')" class="py-2 px-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1 shadow-sm transition-colors">
+                <i data-lucide="ticket" class="w-3.5 h-3.5"></i> স্লিপ
+              </button>
+
+              <button onclick="filterByFamily('${v.id}')" class="py-2 px-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition-colors">
+                <i data-lucide="users" class="w-3.5 h-3.5"></i> পরিবার
+              </button>
+
+              <button onclick="toggleVoteStatus('${v.id}')" class="py-2 px-2 ${isVoted ? 'bg-slate-900 text-emerald-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-bold rounded-xl flex items-center justify-center gap-1 transition-colors">
+                <i data-lucide="${isVoted ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i> ${isVoted ? 'ভোট দিয়েছেন' : 'ভোট মার্ক'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       lucide.createIcons();
     }
 
     // =========================================================================
-    // 5. POSTER-STYLE SLIP BUILDER, SINGLE PNG EXPORT & LANDSCAPE A4 PDF
+    // 5. VOTE MARK, SLIPS & BULK PRINT
     // =========================================================================
-    function buildPosterSlipHTML(voter) {
+    function toggleVoteStatus(voterId) {
+      if (votedSet.has(voterId)) {
+        votedSet.delete(voterId);
+        showToast('ভোট মার্ক বাতিল করা হয়েছে');
+      } else {
+        votedSet.add(voterId);
+        showToast('ভোটারকে "ভোট দিয়েছেন" হিসেবে মার্ক করা হয়েছে');
+      }
+      localStorage.setItem(STORAGE_VOTED_KEY, JSON.stringify([...votedSet]));
+      updateVotedCounters();
+      renderVoterCards();
+    }
+
+    function updateVotedCounters() {
+      document.getElementById('header-voted-stat').textContent =
+        `${toBn(votedSet.size)} / ${toBn(allVoters.length)}`;
+    }
+
+    function buildSlipHTML(voter) {
       const symbolVisual = siteConfig.symbolImg
-        ? `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span style=\'font-size:18px;line-height:1;\'>${siteConfig.symbolEmoji}</span>'" style="width:24px;height:24px;object-fit:contain;" />`
-        : `<span style="font-size:18px;line-height:1;">${siteConfig.symbolEmoji || '🍍'}</span>`;
+        ? `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span class=\'text-xl\'>${siteConfig.symbolEmoji}</span>'" class="w-7 h-7 object-contain" />`
+        : `<span class="text-xl">${siteConfig.symbolEmoji}</span>`;
       const exactAddress = voter.a || voter.ar || 'ঠিকানা উল্লেখ নেই';
       const centerDisplay = voter.c || 'কেন্দ্র উল্লেখ নেই';
-      const genderLabel = voter.g || 'অনির্ধারিত';
-      const qrDataURL = getVoterQRDataURL(voter.v);
 
       return `
-        <div class="poster-slip-card">
-          <!-- Top Poster Ribbon -->
-          <div style="background:linear-gradient(90deg,#022c22 0%,#065f46 50%,#0f766e 100%);color:#ffffff;border-radius:7px;padding:4px 7px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-size:8.5px;font-weight:800;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${siteConfig.electionName}</span>
-            <span style="background:#e11d48;color:#ffffff;font-size:8.5px;font-weight:800;padding:1px 6px;border-radius:9999px;white-space:nowrap;">ক্রমিক #${voter.s}</span>
-          </div>
-
-          <!-- Candidate + Symbol Poster Strip -->
-          <div style="display:flex;align-items:center;gap:7px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:7px;padding:4.5px 6px;">
-            <img src="${siteConfig.candidateImg || 'https://placehold.co/120x140/064e3b/ffffff?text=প্রার্থী'}"
-              onerror="this.src='https://placehold.co/120x140/064e3b/ffffff?text=প্রার্থী'"
-              alt="${siteConfig.candidateName}"
-              style="width:44px;height:52px;border-radius:6px;object-fit:cover;border:1.5px solid #059669;flex-shrink:0;background:#022c22;" />
-
-            <div style="flex:1;min-width:0;">
-              <div style="font-size:7.8px;font-weight:700;color:#047857;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${siteConfig.designation}</div>
-              <div style="font-size:11px;font-weight:800;color:#064e3b;line-height:1.15;margin-top:1px;">${siteConfig.candidateName}</div>
-              <div style="font-size:7.6px;color:#334155;font-weight:600;line-height:1.15;margin-top:1.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">“${siteConfig.slogan}”</div>
+        <div class="slip-card-print bg-white border-2 border-slate-900 rounded-xl p-3.5 text-slate-900 flex flex-col justify-between">
+          <div class="flex items-center justify-between border-b-2 border-dashed border-slate-300 pb-2 mb-2">
+            <div>
+              <div class="text-[10px] font-bold uppercase text-emerald-700">${siteConfig.designation} — ${siteConfig.unionName}</div>
+              <div class="text-sm font-extrabold text-slate-900">${siteConfig.candidateName}</div>
             </div>
-
-            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:#ffffff;border:1.5px solid #f59e0b;border-radius:7px;padding:3px 5px;flex-shrink:0;">
+            <div class="flex items-center gap-1.5 bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg">
               ${symbolVisual}
-              <span style="font-size:7.5px;font-weight:800;color:#991b1b;line-height:1.1;margin-top:1.5px;text-align:center;">${siteConfig.symbolName}</span>
+              <span class="text-xs font-extrabold text-slate-900">${siteConfig.symbolName}</span>
             </div>
           </div>
 
-          <!-- Center Bar -->
-          <div style="background:#1e293b;color:#ffffff;border-radius:6px;padding:2.5px 6px;font-size:8.6px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            📍 ভোট কেন্দ্র: ${centerDisplay}
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between bg-slate-900 text-white px-2.5 py-1 rounded-md font-bold">
+              <span>ক্রমিক নং: #${voter.s}</span>
+              <span>${voter.g || ''}</span>
+            </div>
+            <div class="pt-1 flex justify-between">
+              <span class="text-slate-500">ভোটারের নাম:</span>
+              <strong class="text-sm text-slate-950">${voter.n}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">ভোটার নম্বর:</span>
+              <strong class="text-xs font-bold">${voter.v}</strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">পিতা:</span>
+              <span class="font-semibold">${voter.f}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">মাতা:</span>
+              <span class="font-semibold">${voter.m}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">জন্ম তারিখ:</span>
+              <span class="font-semibold">${toBn(voter.d)}</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500 shrink-0">ঠিকানা:</span>
+              <span class="font-semibold text-right">${exactAddress}</span>
+            </div>
+            <div class="mt-1.5 pt-1.5 border-t border-slate-200 text-[11px]">
+              <span class="text-slate-500">কেন্দ্র:</span>
+              <strong class="text-slate-900">${centerDisplay}</strong>
+            </div>
           </div>
 
-          <!-- Compact Voter Details + Voter No QR (No Extra Gap) -->
-          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;background:#ffffff;border:1px solid #e2e8f0;border-radius:7px;padding:4px 6px;">
-            <table style="flex:1;border-collapse:collapse;" class="poster-info-table">
-              <tbody>
-                <tr>
-                  <td style="color:#64748b;font-weight:700;width:50px;">নাম</td>
-                  <td style="color:#64748b;width:6px;">:</td>
-                  <td style="font-weight:800;color:#0f172a;font-size:10.2px;">${voter.n}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:700;">ভোটার নং</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:800;color:#0f6b64;">${voter.v}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:700;">জন্ম ও লিঙ্গ</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${toBn(voter.d)} (${genderLabel})</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:700;">পিতা</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${voter.f}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:700;">মাতা</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${voter.m}</td>
-                </tr>
-                <tr>
-                  <td style="color:#64748b;font-weight:700;">ঠিকানা</td>
-                  <td style="color:#64748b;">:</td>
-                  <td style="font-weight:600;color:#1e293b;">${exactAddress}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            ${qrDataURL ? `
-              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #cbd5e1;border-radius:6px;padding:2.5px;background:#ffffff;flex-shrink:0;">
-                <img src="${qrDataURL}" alt="QR ${voter.v}" style="width:48px;height:48px;display:block;" />
-                <span style="font-size:6.5px;font-weight:800;color:#0f6b64;line-height:1;margin-top:1.5px;">ভোটার QR</span>
-              </div>
-            ` : ''}
+          <div class="mt-2 pt-1.5 border-t border-dashed border-slate-300 text-center text-[10px] font-semibold text-slate-600">
+            ${siteConfig.slogan}
           </div>
         </div>
       `;
     }
 
-    function buildLandscapeSheetsHTML(votersList) {
-      if (!votersList || !votersList.length) return '';
-      const sheets = [];
-
-      for (let i = 0; i < votersList.length; i += 4) {
-        const chunk = votersList.slice(i, i + 4);
-        const cells = [0, 1, 2, 3].map(slotIdx => {
-          const v = chunk[slotIdx];
-          if (!v) return `<div></div>`;
-          return buildPosterSlipHTML(v);
-        }).join('');
-
-        sheets.push(`<div class="a4-landscape-sheet">${cells}</div>`);
-      }
-
-      return sheets.join('');
-    }
-
-    async function renderElementToCanvas(htmlContent, widthPx = 1122, heightPx = 794, scale = 1.6) {
-      const host = document.createElement('div');
-      host.style.position = 'fixed';
-      host.style.left = '-10000px';
-      host.style.top = '0';
-      host.style.width = `${widthPx}px`;
-      host.style.background = '#ffffff';
-      host.innerHTML = htmlContent;
-      document.body.appendChild(host);
-
-      await new Promise(r => setTimeout(r, 200));
-
-      const targetEl = host.firstElementChild || host;
-      const canvas = await html2canvas(targetEl, {
-        scale,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-
-      host.remove();
-      return canvas;
-    }
-
-    // Single Photo (PNG) Download for Individual Slip
-    async function downloadSingleSlipPNG() {
-      if (!activeSlipVoter) return;
-      const btn = document.getElementById('btn-single-png');
-      const prevText = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = 'ছবি তৈরি হচ্ছে...';
-
-      try {
-        const singleCardHTML = `
-          <div style="width:430px;height:285px;padding:6px;background:#ffffff;box-sizing:border-box;">
-            ${buildPosterSlipHTML(activeSlipVoter)}
-          </div>
-        `;
-        const canvas = await renderElementToCanvas(singleCardHTML, 430, 285, 2.5);
-        const dataUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = `voter_slip_${activeSlipVoter.v || activeSlipVoter.s}.png`;
-        link.href = dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        showToast('স্লিপের PNG ছবি ডাউনলোড হয়েছে');
-      } catch (e) {
-        showToast('ছবি ডাউনলোডে সমস্যা হয়েছে', 'error');
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = prevText;
-        lucide.createIcons();
-      }
-    }
-
-    // Reliable Landscape A4 Poster PDF Generator (Page-by-page jsPDF so mobile never blanks out)
-    async function generateLandscapePosterPDF(votersList, filename = 'voter_poster_slips_landscape.pdf') {
-      if (!votersList || !votersList.length) {
-        showToast('PDF তৈরির জন্য কোনো ভোটার সিলেক্ট করা নেই', 'error');
-        return;
-      }
-
-      if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
-        showToast('PDF লাইব্রেরি লোড হয়নি, প্রিন্ট অপশন ব্যবহার করুন', 'error');
-        return;
-      }
-
-      showToast(`পোস্টার PDF তৈরি হচ্ছে (${toBn(votersList.length)}টি স্লিপ)...`);
-
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({
-        orientation: 'landscape',
-        unit: 'mm',
-        format: 'a4',
-        compress: true
-      });
-
-      // Lower scale slightly when many pages so mobile devices do not run out of memory
-      const totalPages = Math.ceil(votersList.length / 4);
-      const renderScale = totalPages > 12 ? 1.15 : 1.5;
-
-      try {
-        for (let p = 0; p < totalPages; p++) {
-          const chunk = votersList.slice(p * 4, p * 4 + 4);
-          const singleSheetHtml = `
-            <div style="width:1122px;height:794px;padding:18px;background:#ffffff;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;box-sizing:border-box;">
-              ${[0, 1, 2, 3].map(idx => chunk[idx] ? buildPosterSlipHTML(chunk[idx]) : '<div></div>').join('')}
-            </div>
-          `;
-
-          const canvas = await renderElementToCanvas(singleSheetHtml, 1122, 794, renderScale);
-          const imgData = canvas.toDataURL('image/jpeg', 0.9);
-
-          if (p > 0) pdf.addPage('a4', 'landscape');
-          pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210);
-
-          // Free canvas memory
-          canvas.width = 0;
-          canvas.height = 0;
-        }
-
-        const pdfBlob = pdf.output('blob');
-        const blobUrl = URL.createObjectURL(pdfBlob);
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-
-        showToast('পোস্টার PDF সফলভাবে ডাউনলোড হয়েছে');
-      } catch (err) {
-        showToast('মোবাইলে বড় PDF তৈরিতে সমস্যা হলে ক্রমিক নং কমিয়ে বা প্রিন্ট ব্যবহার করুন', 'error');
-      }
-    }
-
-    // =========================================================================
-    // 6. SAVE VOTER, SELECTIVE PRINT & SLIP MODAL
-    // =========================================================================
-    function toggleSaveVoter(voterId) {
-      if (savedVotersMap.has(voterId)) {
-        savedVotersMap.delete(voterId);
-        selectedForPrintIds.delete(voterId);
-        showToast('সেভ তালিকা থেকে সরানো হয়েছে');
-      } else {
-        const voter = allVoters.find(v => v.id === voterId);
-        if (!voter) return;
-        savedVotersMap.set(voterId, voter);
-        selectedForPrintIds.add(voterId);
-        showToast('ভোটার সেভ করা হয়েছে — "সেভকৃত ভোটার" ট্যাবে গিয়ে পোস্টার PDF ডাউনলোড বা প্রিন্ট করতে পারবেন');
-      }
-      persistSavedVoters();
-      renderVoterCards();
-      renderSavedVotersTab();
-    }
-
-    function updateSavedCounters() {
-      const count = savedVotersMap.size;
-      const bnCount = toBn(count);
-      document.getElementById('header-saved-stat').textContent = `${bnCount} জন`;
-      document.getElementById('desktop-saved-badge').textContent = bnCount;
-
-      const mobileBadge = document.getElementById('mobile-saved-badge');
-      if (count > 0) {
-        mobileBadge.textContent = bnCount;
-        mobileBadge.classList.remove('hidden');
-      } else {
-        mobileBadge.classList.add('hidden');
-      }
-    }
-
-    function renderSavedVotersTab() {
-      const grid = document.getElementById('saved-voters-grid');
-      const emptyState = document.getElementById('saved-empty-state');
-      const toolbar = document.getElementById('saved-toolbar');
-      const savedList = [...savedVotersMap.values()];
-
-      if (!savedList.length) {
-        grid.innerHTML = '';
-        emptyState.classList.remove('hidden');
-        toolbar.classList.add('hidden');
-        document.getElementById('selected-saved-count').textContent = '০';
-        document.getElementById('selected-saved-count-pdf').textContent = '০';
-        document.getElementById('btn-print-selected-saved').disabled = true;
-        document.getElementById('btn-pdf-selected-saved').disabled = true;
-        return;
-      }
-
-      emptyState.classList.add('hidden');
-      toolbar.classList.remove('hidden');
-      toolbar.classList.add('flex');
-
-      for (const id of selectedForPrintIds) {
-        if (!savedVotersMap.has(id)) selectedForPrintIds.delete(id);
-      }
-
-      const selBn = toBn(selectedForPrintIds.size);
-      document.getElementById('total-saved-count-label').textContent = toBn(savedList.length);
-      document.getElementById('selected-saved-count').textContent = selBn;
-      document.getElementById('selected-saved-count-pdf').textContent = selBn;
-      document.getElementById('btn-print-selected-saved').disabled = selectedForPrintIds.size === 0;
-      document.getElementById('btn-pdf-selected-saved').disabled = selectedForPrintIds.size === 0;
-
-      const selectAllCb = document.getElementById('select-all-saved-checkbox');
-      selectAllCb.checked = savedList.length > 0 && selectedForPrintIds.size === savedList.length;
-
-      grid.innerHTML = savedList.map(v => buildVoterCardHTML(v, { isSavedTab: true })).join('');
-      lucide.createIcons();
-    }
-
-    function toggleSavedSelection(voterId, checked) {
-      if (checked) {
-        selectedForPrintIds.add(voterId);
-      } else {
-        selectedForPrintIds.delete(voterId);
-      }
-      renderSavedVotersTab();
-    }
-
-    function toggleSelectAllSaved(checked) {
-      selectedForPrintIds.clear();
-      if (checked) {
-        for (const id of savedVotersMap.keys()) {
-          selectedForPrintIds.add(id);
-        }
-      }
-      renderSavedVotersTab();
-    }
-
-    function removeSelectedSavedVoters() {
-      if (selectedForPrintIds.size === 0) {
-        showToast('মুছে ফেলার জন্য অন্তত একজন ভোটার সিলেক্ট করুন', 'error');
-        return;
-      }
-      for (const id of selectedForPrintIds) {
-        savedVotersMap.delete(id);
-      }
-      selectedForPrintIds.clear();
-      persistSavedVoters();
-      renderVoterCards();
-      renderSavedVotersTab();
-      showToast('সিলেক্ট করা ভোটারগুলো তালিকা থেকে মুছে ফেলা হয়েছে');
-    }
-
-    function clearAllSavedVoters() {
-      if (!savedVotersMap.size) return;
-      savedVotersMap.clear();
-      selectedForPrintIds.clear();
-      persistSavedVoters();
-      renderVoterCards();
-      renderSavedVotersTab();
-      showToast('সব সেভকৃত ভোটার মুছে ফেলা হয়েছে');
-    }
-
-    function downloadSelectedSavedPDF() {
-      const toExport = [...savedVotersMap.values()].filter(v => selectedForPrintIds.has(v.id));
-      generateLandscapePosterPDF(toExport, `saved_poster_slips_${toExport.length}.pdf`);
-    }
-
-    function printSelectedSavedVoters() {
-      const toPrint = [...savedVotersMap.values()].filter(v => selectedForPrintIds.has(v.id));
-      if (!toPrint.length) {
-        showToast('প্রিন্ট করার জন্য অন্তত একজন ভোটার সিলেক্ট করুন', 'error');
-        return;
-      }
-      const printArea = document.getElementById('print-area');
-      printArea.innerHTML = buildLandscapeSheetsHTML(toPrint);
-      printArea.classList.remove('hidden');
-      window.print();
-      printArea.classList.add('hidden');
-    }
-
-    function getVoterById(voterId) {
-      return allVoters.find(v => v.id === voterId) || savedVotersMap.get(voterId);
-    }
-
     function openSlipModal(voterId) {
-      const voter = getVoterById(voterId);
+      const voter = allVoters.find(v => v.id === voterId);
       if (!voter) return;
       activeSlipVoter = voter;
-      document.getElementById('single-slip-preview').innerHTML = `<div class="max-w-[380px] mx-auto">${buildPosterSlipHTML(voter)}</div>`;
+      document.getElementById('single-slip-preview').innerHTML = buildSlipHTML(voter);
       const modal = document.getElementById('slip-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1784,37 +1243,39 @@
       modal.classList.remove('flex');
     }
 
-    function downloadSingleSlipPDF() {
+    function printSingleSlip() {
       if (!activeSlipVoter) return;
-      generateLandscapePosterPDF([activeSlipVoter], `voter_poster_slip_${activeSlipVoter.v || activeSlipVoter.s}.pdf`);
+      const printArea = document.getElementById('print-area');
+      printArea.innerHTML = `<div class="max-w-sm mx-auto p-4">${buildSlipHTML(activeSlipVoter)}</div>`;
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
     }
 
     function getSlipShareText(v) {
       const exactAddress = v.a || v.ar || 'ঠিকানা উল্লেখ নেই';
       const centerDisplay = v.c || 'কেন্দ্র উল্লেখ নেই';
-      return `*ভোটার স্লিপ — ${siteConfig.electionName}*\n` +
-        `ক্রমিক নং: #${v.s}\n` +
-        `নাম: *${v.n}*\n` +
-        `ভোটার নং: ${v.v}\n` +
-        `পিতা: ${v.f}\n` +
-        `মাতা: ${v.m}\n` +
-        `জন্ম তারিখ: ${toBn(v.d)}\n` +
-        `ঠিকানা: ${exactAddress}\n` +
-        `ভোট কেন্দ্র: ${centerDisplay}\n` +
-        `------------------\n` +
+      return `*ভোটার স্লিপ — ${siteConfig.electionName}*
+` +
+        `ক্রমিক নং: #${v.s}
+` +
+        `নাম: *${v.n}*
+` +
+        `ভোটার নং: ${v.v}
+` +
+        `পিতা: ${v.f}
+` +
+        `মাতা: ${v.m}
+` +
+        `জন্ম তারিখ: ${toBn(v.d)}
+` +
+        `ঠিকানা: ${exactAddress}
+` +
+        `কেন্দ্র: ${centerDisplay}
+` +
+        `------------------
+` +
         `প্রার্থী: *${siteConfig.candidateName}* (${siteConfig.designation}, ${siteConfig.symbolName})`;
-    }
-
-    function quickShareWhatsApp(voterId) {
-      const voter = getVoterById(voterId);
-      if (!voter) return;
-      window.open(`https://wa.me/?text=${encodeURIComponent(getSlipShareText(voter))}`, '_blank');
-    }
-
-    function quickShareSMS(voterId) {
-      const voter = getVoterById(voterId);
-      if (!voter) return;
-      window.location.href = `sms:?body=${encodeURIComponent(getSlipShareText(voter).replace(/\*/g, ''))}`;
     }
 
     function shareSlipWhatsApp() {
@@ -1832,7 +1293,7 @@
       const center = document.getElementById('bulk-center').value;
       const area = document.getElementById('bulk-area').value;
       const start = Math.max(1, parseInt(document.getElementById('bulk-start').value || '1', 10));
-      const end = Math.max(start, parseInt(document.getElementById('bulk-end').value || '16', 10));
+      const end = Math.max(start, parseInt(document.getElementById('bulk-end').value || '24', 10));
 
       const subset = allVoters.filter(v => {
         if (center && v.c !== center) return false;
@@ -1845,18 +1306,13 @@
 
     function renderBulkPreview() {
       const list = getBulkFilteredVoters();
-      const pages = Math.ceil(list.length / 4);
+      const pages = Math.ceil(list.length / 8);
       document.getElementById('bulk-preview-count').textContent = list.length
-        ? `মোট ${toBn(list.length)}টি স্লিপ প্রস্তুত আছে (${toBn(pages)} পৃষ্ঠা A4 ল্যান্ডস্কেপ পোস্টার — প্রতি পেজে ৪টি)`
+        ? `প্রিভিউতে ${toBn(list.length)}টি স্লিপ প্রস্তুত আছে (প্রায় ${toBn(pages)} পৃষ্ঠা A4)`
         : 'কোনো ডাটা নেই';
 
-      document.getElementById('bulk-slips-container').innerHTML = buildLandscapeSheetsHTML(list.slice(0, 8));
-      lucide.createIcons();
-    }
-
-    function downloadBulkPDF() {
-      const list = getBulkFilteredVoters();
-      generateLandscapePosterPDF(list, `bulk_poster_slips_landscape_${list.length}.pdf`);
+      document.getElementById('bulk-slips-container').innerHTML =
+        list.slice(0, 16).map(v => buildSlipHTML(v)).join('');
     }
 
     function printBulkSlips() {
@@ -1866,14 +1322,14 @@
         return;
       }
       const printArea = document.getElementById('print-area');
-      printArea.innerHTML = buildLandscapeSheetsHTML(list);
+      printArea.innerHTML = `<div class="grid grid-cols-2 gap-3 p-3">${list.map(v => buildSlipHTML(v)).join('')}</div>`;
       printArea.classList.remove('hidden');
       window.print();
       printArea.classList.add('hidden');
     }
 
     // =========================================================================
-    // 7. DASHBOARD ANALYTICS
+    // 6. DASHBOARD ANALYTICS
     // =========================================================================
     let occChartInstance = null;
     let ageChartInstance = null;
@@ -1882,7 +1338,8 @@
       const total = allVoters.length;
       const male = allVoters.filter(v => v.g === 'পুরুষ').length;
       const female = total - male;
-      const savedCount = savedVotersMap.size;
+      const voted = votedSet.size;
+      const votedPct = total ? ((voted / total) * 100).toFixed(1) : 0;
 
       const youth = allVoters.filter(v => v.age && v.age >= 18 && v.age <= 30).length;
       const youthPct = total ? ((youth / total) * 100).toFixed(1) : 0;
@@ -1891,7 +1348,8 @@
       document.getElementById('kpi-gender-split').textContent = `${toBn(male.toLocaleString())} / ${toBn(female.toLocaleString())}`;
       document.getElementById('kpi-gender-percent').textContent =
         `পুরুষ ${toBn(total ? Math.round((male / total) * 100) : 0)}% • মহিলা ${toBn(total ? Math.round((female / total) * 100) : 0)}%`;
-      document.getElementById('kpi-saved-count').textContent = toBn(savedCount.toLocaleString());
+      document.getElementById('kpi-voted-count').textContent = toBn(voted.toLocaleString());
+      document.getElementById('kpi-voted-percent').textContent = `কাস্টিং হার: ${toBn(votedPct)}%`;
       document.getElementById('kpi-youth-count').textContent = toBn(youth.toLocaleString());
       document.getElementById('kpi-youth-percent').textContent = `মোট ভোটারের ${toBn(youthPct)}%`;
 
@@ -1931,10 +1389,11 @@
       const centerGroups = {};
       allVoters.forEach(v => {
         const cKey = v.c || 'অনির্ধারিত কেন্দ্র';
-        if (!centerGroups[cKey]) centerGroups[cKey] = { c: cKey, total: 0, male: 0, female: 0 };
+        if (!centerGroups[cKey]) centerGroups[cKey] = { c: cKey, total: 0, male: 0, female: 0, voted: 0 };
         centerGroups[cKey].total++;
         if (v.g === 'পুরুষ') centerGroups[cKey].male++;
         else if (v.g === 'মহিলা') centerGroups[cKey].female++;
+        if (votedSet.has(v.id)) centerGroups[cKey].voted++;
       });
 
       document.getElementById('center-summary-tbody').innerHTML = Object.values(centerGroups).map(row => `
@@ -1943,16 +1402,18 @@
           <td class="py-3 px-4 text-right font-bold text-emerald-700">${toBn(row.total)}</td>
           <td class="py-3 px-4 text-right text-slate-600">${toBn(row.male)}</td>
           <td class="py-3 px-4 text-right text-slate-600">${toBn(row.female)}</td>
+          <td class="py-3 px-4 text-right font-bold text-amber-600">${toBn(row.voted)}</td>
         </tr>
       `).join('');
 
       const areaGroups = {};
       allVoters.forEach(v => {
         const arKey = v.a || v.ar || 'ঠিকানা উল্লেখ নেই';
-        if (!areaGroups[arKey]) areaGroups[arKey] = { ar: arKey, total: 0, male: 0, female: 0 };
+        if (!areaGroups[arKey]) areaGroups[arKey] = { ar: arKey, total: 0, male: 0, female: 0, voted: 0 };
         areaGroups[arKey].total++;
         if (v.g === 'পুরুষ') areaGroups[arKey].male++;
         else if (v.g === 'মহিলা') areaGroups[arKey].female++;
+        if (votedSet.has(v.id)) areaGroups[arKey].voted++;
       });
 
       document.getElementById('ward-summary-tbody').innerHTML = Object.values(areaGroups).map(row => `
@@ -1961,12 +1422,13 @@
           <td class="py-3 px-4 text-right font-bold text-emerald-700">${toBn(row.total)}</td>
           <td class="py-3 px-4 text-right text-slate-600">${toBn(row.male)}</td>
           <td class="py-3 px-4 text-right text-slate-600">${toBn(row.female)}</td>
+          <td class="py-3 px-4 text-right font-bold text-amber-600">${toBn(row.voted)}</td>
         </tr>
       `).join('');
     }
 
     // =========================================================================
-    // 8. ADMIN (PASSWORD VERIFIED VIA admin_auth.json + BUILD & DOWNLOAD JSON)
+    // 7. ADMIN (PASSWORD VERIFIED VIA admin_auth.json + BUILD & DOWNLOAD JSON ONLY)
     // =========================================================================
     let uploadedFileQueue = [];
 
@@ -2144,7 +1606,7 @@
     }
 
     // =========================================================================
-    // 9. TAB NAVIGATION
+    // 8. TAB NAVIGATION
     // =========================================================================
     function switchTab(tabName) {
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
@@ -2152,21 +1614,20 @@
 
       document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
         if (btn.dataset.tab === tabName) {
-          btn.className = 'nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-white shadow';
+          btn.className = 'nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-emerald-500 text-white shadow';
         } else {
-          btn.className = 'nav-btn-desktop flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold text-emerald-100 hover:bg-white/10 transition-all';
+          btn.className = 'nav-btn-desktop flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-emerald-100 hover:bg-white/10 transition-all';
         }
       });
 
       document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
         if (btn.dataset.tab === tabName) {
-          btn.className = 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-emerald-700 bg-emerald-50 font-bold text-[11px]';
+          btn.className = 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-emerald-700 bg-emerald-50 font-bold text-[11px]';
         } else {
-          btn.className = 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-500 font-semibold text-[11px]';
+          btn.className = 'nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-slate-500 font-semibold text-[11px]';
         }
       });
 
-      if (tabName === 'saved') renderSavedVotersTab();
       if (tabName === 'dashboard') renderDashboard();
       if (tabName === 'bulk-print') renderBulkPreview();
       lucide.createIcons();
