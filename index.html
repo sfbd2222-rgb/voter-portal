@@ -795,10 +795,10 @@
 
     function normalizeRecord(item, idx, fallbackMeta = {}) {
       const s = item.s || item.sl || item['ক্রমিক নং'] || toBn(String(idx + 1).padStart(3, '0'));
-      const n = item.n || item.name || item['নাম'] || '';
+      const n = item.n || item.name || item['ভোটারের নাম'] || item['নাম'] || '';
       const v = String(item.v || item.nid || item['ভোটার নং'] || '').trim();
-      const f = item.f || item.father || item['পিতা'] || '';
-      const m = item.m || item.mother || item['মাতা'] || '';
+      const f = item.f || item.father || item['পিতার নাম'] || item['পিতা'] || '';
+      const m = item.m || item.mother || item['মাতার নাম'] || item['মাতা'] || '';
       const o = item.o || item.occ || item['পেশা'] || 'অন্যান্য';
       const d = item.d || item.dob || item['জন্ম তারিখ'] || '';
       const a = String(item.a || item.addr || item['ঠিকানা'] || item['Address'] || '').trim();
@@ -1255,26 +1255,16 @@
     function getSlipShareText(v) {
       const exactAddress = v.a || v.ar || 'ঠিকানা উল্লেখ নেই';
       const centerDisplay = v.c || 'কেন্দ্র উল্লেখ নেই';
-      return `*ভোটার স্লিপ — ${siteConfig.electionName}*
-` +
-        `ক্রমিক নং: #${v.s}
-` +
-        `নাম: *${v.n}*
-` +
-        `ভোটার নং: ${v.v}
-` +
-        `পিতা: ${v.f}
-` +
-        `মাতা: ${v.m}
-` +
-        `জন্ম তারিখ: ${toBn(v.d)}
-` +
-        `ঠিকানা: ${exactAddress}
-` +
-        `কেন্দ্র: ${centerDisplay}
-` +
-        `------------------
-` +
+      return `*ভোটার স্লিপ — ${siteConfig.electionName}*\n` +
+        `ক্রমিক নং: #${v.s}\n` +
+        `নাম: *${v.n}*\n` +
+        `ভোটার নং: ${v.v}\n` +
+        `পিতা: ${v.f}\n` +
+        `মাতা: ${v.m}\n` +
+        `জন্ম তারিখ: ${toBn(v.d)}\n` +
+        `ঠিকানা: ${exactAddress}\n` +
+        `কেন্দ্র: ${centerDisplay}\n` +
+        `------------------\n` +
         `প্রার্থী: *${siteConfig.candidateName}* (${siteConfig.designation}, ${siteConfig.symbolName})`;
     }
 
@@ -1487,7 +1477,7 @@
             rawRecords = XLSX.utils.sheet_to_json(workbook.Sheets[targetSheetName], { defval: '' });
           }
 
-          rawRecords = rawRecords.filter(r => r && (r.n || r.name || r['নাম'] || r.v || r.nid || r['ভোটার নং']));
+          rawRecords = rawRecords.filter(r => r && (r.n || r.name || r['ভোটারের নাম'] || r['নাম'] || r.v || r.nid || r['ভোটার নং']));
 
           if (rawRecords.length > 0) {
             const detected = detectMetaFromFilename(file.name, rawRecords);
@@ -1635,3 +1625,4 @@
   </script>
 </body>
 </html>
+```[cite: 1, 2]
