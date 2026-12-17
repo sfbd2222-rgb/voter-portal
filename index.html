@@ -22,6 +22,9 @@
   <!-- html2canvas for Slip PNG Export & Share -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 
+  <!-- Real Scannable QR Code Generator (qrcode-generator) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -46,7 +49,7 @@
     }
 
     .glass-card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(226, 232, 240, 0.9);
     }
@@ -55,18 +58,20 @@
       background: linear-gradient(135deg, #022c22 0%, #065f46 55%, #047857 100%);
     }
 
-    /* Official Slip Styling matching reference images */
+    /* Official Slip Styling — 100% matching reference demo layout */
     .voter-slip-box {
       background: #ffffff;
       color: #0f172a;
       border: 1.5px solid #334155;
       border-radius: 6px;
-      padding: 8px 10px;
+      padding: 7px 9px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       box-sizing: border-box;
       overflow: hidden;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     .slip-top-banner {
@@ -74,28 +79,27 @@
       color: #ffffff;
       text-align: center;
       font-weight: 700;
-      font-size: 13px;
-      line-height: 1.25;
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 4px;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     .slip-candidate-header {
       text-align: center;
-      line-height: 1.2;
-      margin-bottom: 5px;
+      line-height: 1.18;
+      margin-bottom: 4px;
     }
 
-    .slip-media-row {
+    .slip-body-row {
       display: grid;
-      grid-template-columns: 78px 1fr;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 6px;
+      grid-template-columns: 74px 1fr;
+      gap: 7px;
+      align-items: start;
     }
 
-    .slip-photo-col {
+    .slip-left-col {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -103,9 +107,9 @@
     }
 
     .slip-photo-frame {
-      width: 68px;
-      height: 76px;
-      border: 1.5px solid #475569;
+      width: 64px;
+      height: 72px;
+      border: 1.5px solid #334155;
       border-radius: 4px;
       overflow: hidden;
       background: #f8fafc;
@@ -120,22 +124,42 @@
       object-fit: cover;
     }
 
-    .slip-symbol-col {
+    .slip-right-col {
       display: flex;
       flex-direction: column;
+      min-width: 0;
+    }
+
+    .slip-symbol-top-bar {
+      display: flex;
       align-items: center;
-      justify-content: center;
-      text-align: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .slip-symbol-text-group {
+      text-align: right;
+      line-height: 1.12;
+    }
+
+    .slip-vote-pill {
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+      border-radius: 3px;
+      display: inline-block;
+      margin-top: 2px;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
 
     .slip-symbol-art {
-      width: 48px;
-      height: 44px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
       line-height: 1;
+      flex-shrink: 0;
     }
 
     .slip-symbol-art img {
@@ -144,29 +168,17 @@
       object-fit: contain;
     }
 
-    .slip-vote-pill {
-      background: #1e293b;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1.5px 8px;
-      border-radius: 3px;
-      margin-top: 2px;
-      display: inline-block;
-    }
-
     .slip-details-grid {
       border-top: 1px solid #cbd5e1;
       border-bottom: 1px solid #cbd5e1;
-      font-size: 10.5px;
-      line-height: 1.35;
+      width: 100%;
     }
 
     .slip-detail-row {
       display: flex;
       align-items: baseline;
       gap: 4px;
-      padding: 2px 3px;
+      padding: 1.5px 2px;
       border-bottom: 1px solid #e2e8f0;
     }
 
@@ -174,76 +186,99 @@
       border-bottom: none;
     }
 
-    .slip-qr-box {
-      width: 44px;
-      height: 44px;
-      border: 1px solid #94a3b8;
-      padding: 2px;
-      background: #ffffff;
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      grid-template-rows: repeat(7, 1fr);
-      gap: 0.5px;
+    .slip-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
       flex-shrink: 0;
     }
 
-    .slip-qr-cell {
+    .slip-qr-canvas {
+      border: 1px solid #94a3b8;
       background: #ffffff;
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .slip-qr-cell.dark {
-      background: #0f172a;
+    .slip-qr-canvas svg,
+    .slip-qr-canvas img,
+    .slip-qr-canvas canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
     }
 
     .slip-slogan-footer {
       text-align: center;
-      font-size: 10px;
       font-weight: 700;
       color: #0f172a;
-      padding-top: 4px;
-      line-height: 1.25;
+      line-height: 1.2;
+      margin-top: 3px;
     }
 
-    /* A4 8-up Sheet Layout */
+    /* A4 8-up Sheet Layout with Top Header & Dashed Scissors Cut Lines */
     .a4-page-sheet {
       width: 210mm;
-      min-height: 297mm;
+      height: 297mm;
       background: #ffffff;
       margin: 0 auto 20px auto;
-      padding: 6mm;
+      padding: 4mm 5mm;
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      border: 1px solid #cbd5e1;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .a4-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      font-weight: 700;
+      color: #1e293b;
+      padding-bottom: 2.5mm;
+      margin-bottom: 1mm;
+      border-bottom: 1px dashed #64748b;
+    }
+
+    .a4-grid-8 {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       grid-template-rows: repeat(4, 1fr);
       gap: 0;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-      border: 1px solid #cbd5e1;
     }
 
     .a4-cell {
       position: relative;
-      padding: 3.5mm;
+      padding: 2.5mm 3mm;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
+      min-height: 0;
     }
 
-    /* Dashed cut lines with scissors icon */
     .a4-cell.col-left {
-      border-right: 1px dashed #64748b;
+      border-right: 1px dashed #475569;
     }
 
     .a4-cell.row-top {
-      border-bottom: 1px dashed #64748b;
+      border-bottom: 1px dashed #475569;
     }
 
     .cut-scissor-h {
       position: absolute;
-      bottom: -8px;
-      left: 4px;
+      bottom: -7px;
+      left: 3px;
       background: #ffffff;
-      color: #334155;
-      font-size: 10px;
+      color: #1e293b;
+      font-size: 9.5px;
       line-height: 1;
       padding: 0 2px;
       z-index: 5;
@@ -252,11 +287,11 @@
 
     .cut-scissor-v {
       position: absolute;
-      top: 4px;
-      right: -8px;
+      top: 3px;
+      right: -7px;
       background: #ffffff;
-      color: #334155;
-      font-size: 10px;
+      color: #1e293b;
+      font-size: 9.5px;
       line-height: 1;
       padding: 2px 0;
       z-index: 5;
@@ -265,37 +300,36 @@
 
     @page {
       size: A4 portrait;
-      margin: 5mm;
+      margin: 4mm;
     }
 
     @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       body {
         background: #ffffff !important;
         margin: 0 !important;
         padding: 0 !important;
       }
-      body * {
-        visibility: hidden;
-      }
-      #print-area, #print-area * {
-        visibility: visible;
+      body > *:not(#print-area) {
+        display: none !important;
       }
       #print-area {
         display: block !important;
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
+        position: static !important;
+        width: 100% !important;
         background: #ffffff !important;
-        padding: 0 !important;
         margin: 0 !important;
+        padding: 0 !important;
       }
       .a4-page-sheet {
         width: 100% !important;
-        min-height: 285mm !important;
-        height: 285mm !important;
+        height: 286mm !important;
+        min-height: 286mm !important;
         margin: 0 !important;
-        padding: 2mm !important;
+        padding: 1.5mm 2mm !important;
         box-shadow: none !important;
         border: none !important;
         page-break-after: always;
@@ -916,33 +950,41 @@
       }, 3000);
     }
 
-    function buildDeterministicQRMatrix(seedText) {
-      let h = 2166136261;
-      for (let i = 0; i < seedText.length; i++) {
-        h ^= seedText.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      const size = 7;
-      const cells = [];
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          const isFinder = (r < 2 && c < 2) || (r < 2 && c >= size - 2) || (r >= size - 2 && c < 2);
-          if (isFinder) {
-            const inner = (r === 0 || r === size - 1 || c === 0 || c === size - 1 || (r === 1 && c === 1) || (r === 1 && c === size - 2) || (r === size - 2 && c === 1));
-            cells.push(inner);
-          } else {
-            h ^= (r * 31 + c * 17);
-            h = Math.imul(h, 16777619);
-            cells.push(((h >>> ((r + c) % 24)) & 1) === 1);
-          }
-        }
-      }
-      return cells;
+    // =========================================================================
+    // REAL SCANNABLE QR CODE GENERATOR (ASCII / UTF-8 SAFE + SVG/DATA-URL)
+    // =========================================================================
+    function buildScannableQRPayload(voter) {
+      const voterNoEn = toEn(voter.v || '').replace(/\s+/g, '');
+      const serialEn = toEn(voter.s || '');
+      const dobEn = toEn(voter.d || '');
+      const genderEn = voter.g === 'পুরুষ' ? 'Male' : (voter.g === 'মহিলা' ? 'Female' : '');
+      return [
+        `VOTER:${voterNoEn}`,
+        `SL:${serialEn}`,
+        `GEN:${genderEn}`,
+        `DOB:${dobEn}`
+      ].filter(p => !p.endsWith(':')).join('|');
     }
 
-    function renderQRBoxHTML(seedText) {
-      const matrix = buildDeterministicQRMatrix(seedText || 'voter');
-      return `<div class="slip-qr-box">${matrix.map(d => `<div class="slip-qr-cell ${d ? 'dark' : ''}"></div>`).join('')}</div>`;
+    function generateQRDataURL(payloadText, cellSize = 4, margin = 2) {
+      try {
+        if (typeof qrcode === 'function') {
+          const qr = qrcode(0, 'M');
+          qr.addData(payloadText);
+          qr.make();
+          return qr.createDataURL(cellSize, margin);
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function renderQRBoxHTML(voter, pxSize = 44) {
+      const payload = buildScannableQRPayload(voter);
+      const dataUrl = generateQRDataURL(payload, 3, 2);
+      if (dataUrl) {
+        return `<img src="${dataUrl}" width="${pxSize}" height="${pxSize}" alt="QR Code" style="width:${pxSize}px; height:${pxSize}px; image-rendering:pixelated; display:block;" />`;
+      }
+      return `<div style="width:${pxSize}px; height:${pxSize}px; display:flex; align-items:center; justify-content:center; font-size:8px; color:#334155;">${toEn(voter.v)}</div>`;
     }
 
     // =========================================================================
@@ -1246,7 +1288,6 @@
 
       filteredVoters = allVoters.filter(voter => {
         if (activeFamilyFilter) {
-          // Strict rule: BOTH father and mother names must match and be non-empty
           if (!activeFamilyFilter.f || !activeFamilyFilter.m) return false;
           const sameFather = normalizeBn(voter.f) === activeFamilyFilter.f;
           const sameMother = normalizeBn(voter.m) === activeFamilyFilter.m;
@@ -1415,7 +1456,7 @@
     }
 
     // =========================================================================
-    // 5. FAVORITES, SLIP DESIGN (MATCHING IMAGES), PNG SHARE & A4 8-UP PRINT
+    // 5. FAVORITES, 100% DEMO-STYLE SLIP DESIGN, PNG SHARE & A4 8-UP PRINT
     // =========================================================================
     function toggleFavorite(voterId) {
       if (favoriteSet.has(voterId)) {
@@ -1465,77 +1506,90 @@
     function buildSlipHTML(voter, compactForA4 = false) {
       const candidatePhoto = siteConfig.candidateImg || 'https://placehold.co/160x160/064e3b/ffffff?text=প্রার্থী';
       const symbolVisual = siteConfig.symbolImg
-        ? `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:${compactForA4 ? '26px' : '34px'}\\'>${siteConfig.symbolEmoji}</span>'" alt="${siteConfig.symbolName}" />`
-        : `<span style="font-size:${compactForA4 ? '26px' : '34px'}">${siteConfig.symbolEmoji || '🍍'}</span>`;
+        ? `<img src="${siteConfig.symbolImg}" onerror="this.parentElement.innerHTML='<span style=\\'font-size:${compactForA4 ? '20px' : '26px'}\\'>${siteConfig.symbolEmoji}</span>'" alt="${siteConfig.symbolName}" />`
+        : `<span style="font-size:${compactForA4 ? '20px' : '26px'}">${siteConfig.symbolEmoji || '🍍'}</span>`;
 
       const exactAddress = voter.a || voter.ar || 'ঠিকানা উল্লেখ নেই';
       const centerDisplay = voter.c || 'কেন্দ্র উল্লেখ নেই';
       const genderLabel = voter.g || 'অনির্ধারিত';
       const unionShort = (siteConfig.unionName || '').split(',')[0] || siteConfig.unionName;
+      const qrPx = compactForA4 ? 34 : 46;
 
       return `
-        <div class="voter-slip-box" style="${compactForA4 ? 'height:100%; padding:6px 8px;' : 'padding:12px 14px;'}">
+        <div class="voter-slip-box" style="${compactForA4 ? 'height:100%; padding:5px 7px;' : 'padding:10px 12px;'}">
           <div>
-            <div class="slip-top-banner" style="${compactForA4 ? 'font-size:11.5px; padding:3px 6px; margin-bottom:3px;' : 'font-size:15px; padding:5px 10px; margin-bottom:5px;'}">
+            <!-- Top Union Banner -->
+            <div class="slip-top-banner" style="${compactForA4 ? 'font-size:10px; padding:2px 6px; margin-bottom:2px;' : 'font-size:14px; padding:4px 8px; margin-bottom:4px;'}">
               ${unionShort}
             </div>
 
-            <div class="slip-candidate-header" style="${compactForA4 ? 'margin-bottom:4px;' : 'margin-bottom:7px;'}">
-              <div style="font-size:${compactForA4 ? '10.5px' : '13.5px'}; font-weight:700; color:#0f172a;">${siteConfig.designation}</div>
-              <div style="font-size:${compactForA4 ? '8.5px' : '10.5px'}; font-weight:600; color:#475569;">${siteConfig.unionName}</div>
-              <div style="font-size:${compactForA4 ? '14px' : '19px'}; font-weight:800; color:#0f172a; margin-top:1px;">${siteConfig.candidateName}</div>
+            <!-- Candidate Title & Name -->
+            <div class="slip-candidate-header" style="${compactForA4 ? 'margin-bottom:3px;' : 'margin-bottom:6px;'}">
+              <div style="font-size:${compactForA4 ? '9px' : '12.5px'}; font-weight:700; color:#0f172a;">${siteConfig.designation}</div>
+              <div style="font-size:${compactForA4 ? '7.2px' : '9.5px'}; font-weight:600; color:#475569;">${siteConfig.unionName}</div>
+              <div style="font-size:${compactForA4 ? '12px' : '17px'}; font-weight:800; color:#0f172a; margin-top:1px;">${siteConfig.candidateName}</div>
             </div>
 
-            <div class="slip-media-row" style="${compactForA4 ? 'grid-template-columns:66px 1fr; gap:6px; margin-bottom:4px;' : 'grid-template-columns:86px 1fr; gap:10px; margin-bottom:8px;'}">
-              <div class="slip-photo-col">
-                <div class="slip-photo-frame" style="${compactForA4 ? 'width:56px; height:62px;' : 'width:76px; height:84px;'}">
+            <!-- Main Two-Column Body: Left Photo + Caption, Right Symbol + Details + QR -->
+            <div class="slip-body-row" style="${compactForA4 ? 'grid-template-columns:56px 1fr; gap:5px;' : 'grid-template-columns:76px 1fr; gap:8px;'}">
+              <div class="slip-left-col">
+                <div class="slip-photo-frame" style="${compactForA4 ? 'width:50px; height:58px;' : 'width:70px; height:78px;'}">
                   <img src="${candidatePhoto}" onerror="this.src='https://placehold.co/160x160/064e3b/ffffff?text=প্রার্থী'" alt="${siteConfig.candidateName}" />
                 </div>
-                <div style="font-size:${compactForA4 ? '8px' : '10px'}; font-weight:800; color:#0f172a; margin-top:2px; line-height:1.15;">${siteConfig.candidateName}</div>
-                <div style="font-size:${compactForA4 ? '7.5px' : '9px'}; font-weight:600; color:#475569; line-height:1.15;">(${siteConfig.designation})</div>
+                <div style="font-size:${compactForA4 ? '7px' : '9px'}; font-weight:800; color:#0f172a; margin-top:2px; line-height:1.12;">${siteConfig.candidateName}</div>
+                <div style="font-size:${compactForA4 ? '6.5px' : '8px'}; font-weight:600; color:#475569; line-height:1.1;">(${siteConfig.designation})</div>
               </div>
 
-              <div class="slip-symbol-col">
-                <div class="slip-symbol-art" style="${compactForA4 ? 'width:40px; height:36px;' : 'width:54px; height:48px;'}">
-                  ${symbolVisual}
+              <div class="slip-right-col">
+                <!-- Symbol & Vote Pill -->
+                <div class="slip-symbol-top-bar" style="${compactForA4 ? 'gap:5px; margin-bottom:2px;' : 'gap:8px; margin-bottom:4px;'}">
+                  <div class="slip-symbol-text-group">
+                    <div style="font-size:${compactForA4 ? '9.5px' : '13px'}; font-weight:800; color:#0f172a;">${siteConfig.symbolName}</div>
+                    <div class="slip-vote-pill" style="${compactForA4 ? 'font-size:7px; padding:1px 5px;' : 'font-size:9px; padding:1.5px 7px;'}">ভোট দিন</div>
+                  </div>
+                  <div class="slip-symbol-art" style="${compactForA4 ? 'width:26px; height:26px;' : 'width:36px; height:36px;'}">
+                    ${symbolVisual}
+                  </div>
                 </div>
-                <div style="font-size:${compactForA4 ? '12px' : '16px'}; font-weight:800; color:#0f172a; line-height:1.15; margin-top:2px;">${siteConfig.symbolName}</div>
-                <div class="slip-vote-pill" style="${compactForA4 ? 'font-size:8.5px; padding:1px 6px;' : 'font-size:11px; padding:2px 10px;'}">ভোট দিন</div>
-              </div>
-            </div>
 
-            <div class="slip-details-grid" style="${compactForA4 ? 'font-size:9px; line-height:1.25;' : 'font-size:11.5px; line-height:1.4;'}">
-              <div class="slip-detail-row" style="justify-content:space-between;">
-                <span><strong># ক্রমিক নং:</strong> #${voter.s}</span>
-                <span><strong>লিঙ্গ:</strong> ${genderLabel}</span>
-              </div>
-              <div class="slip-detail-row">
-                <span><strong>ভোটারের নাম:</strong> <strong>${voter.n}</strong></span>
-              </div>
-              <div class="slip-detail-row">
-                <span><strong>ভোটার নম্বর:</strong> <strong>${voter.v}</strong></span>
-              </div>
-              <div class="slip-detail-row">
-                <span><strong>পিতা:</strong> ${voter.f}</span>
-              </div>
-              <div class="slip-detail-row">
-                <span><strong>মাতা:</strong> ${voter.m}</span>
-              </div>
-              <div class="slip-detail-row" style="align-items:center; justify-content:space-between; gap:6px;">
-                <div style="flex:1;">
-                  <div style="margin-bottom:2px;"><strong>জন্ম তারিখ:</strong> ${toBn(voter.d)}</div>
-                  <div style="margin-bottom:2px;"><strong>ঠিকানা:</strong> ${exactAddress}</div>
-                  <div><strong>কেন্দ্র:</strong> <strong>${centerDisplay}</strong></div>
-                </div>
-                <div style="display:flex; flex-direction:column; align-items:center; gap:1px;">
-                  ${renderQRBoxHTML(`${voter.v}|${voter.s}|${voter.n}`)}
-                  <span style="font-size:7px; color:#64748b;">ভোটার তথ্য কোড</span>
+                <!-- Voter Details Table -->
+                <div class="slip-details-grid" style="${compactForA4 ? 'font-size:7.6px; line-height:1.18;' : 'font-size:10.5px; line-height:1.32;'}">
+                  <div class="slip-detail-row" style="justify-content:space-between;">
+                    <span><strong># ক্রমিক নং:</strong> #${voter.s}</span>
+                    <span><strong>লিঙ্গ:</strong> ${genderLabel}</span>
+                  </div>
+                  <div class="slip-detail-row">
+                    <span><strong>ভোটারের নাম:</strong> <strong>${voter.n}</strong></span>
+                  </div>
+                  <div class="slip-detail-row">
+                    <span><strong>ভোটার নম্বর:</strong> <strong>${voter.v}</strong></span>
+                  </div>
+                  <div class="slip-detail-row">
+                    <span><strong>পিতা:</strong> ${voter.f}</span>
+                  </div>
+                  <div class="slip-detail-row">
+                    <span><strong>মাতা:</strong> ${voter.m}</span>
+                  </div>
+                  <div class="slip-detail-row" style="align-items:center; justify-content:space-between; gap:4px;">
+                    <div style="flex:1; min-width:0;">
+                      <div><strong>জন্ম তারিখ:</strong> ${toBn(voter.d)}</div>
+                      <div><strong>ঠিকানা:</strong> ${exactAddress}</div>
+                      <div><strong>কেন্দ্র:</strong> <strong>${centerDisplay}</strong></div>
+                    </div>
+                    <div class="slip-qr-wrap">
+                      <div class="slip-qr-canvas" style="width:${qrPx + 4}px; height:${qrPx + 4}px;">
+                        ${renderQRBoxHTML(voter, qrPx)}
+                      </div>
+                      <span style="font-size:${compactForA4 ? '5.8px' : '7px'}; color:#475569; font-weight:600;">ভোটার তথ্য কোড</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="slip-slogan-footer" style="${compactForA4 ? 'font-size:8.5px; padding-top:3px;' : 'font-size:11px; padding-top:6px;'}">
+          <!-- Footer Slogan -->
+          <div class="slip-slogan-footer" style="${compactForA4 ? 'font-size:7.3px; padding-top:2px;' : 'font-size:10px; padding-top:4px;'}">
             ${siteConfig.slogan}
           </div>
         </div>
@@ -1599,8 +1653,9 @@
 
       try {
         const canvas = await html2canvas(slipEl, {
-          scale: 2.5,
+          scale: 3,
           useCORS: true,
+          allowTaint: false,
           backgroundColor: '#ffffff'
         });
 
@@ -1634,7 +1689,7 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast('PNG ডাউনলোড হয়েছে এবং টেক্সট কপি করা হয়েছে');
+          showToast('পরিষ্কার PNG ডাউনলোড হয়েছে এবং টেক্সট কপি করা হয়েছে');
         }
       } catch (err) {
         showToast('শেয়ার করতে সমস্যা হয়েছে', 'error');
@@ -1690,7 +1745,15 @@
             </div>
           `);
         }
-        pages.push(`<div class="a4-page-sheet">${cells.join('')}</div>`);
+        pages.push(`
+          <div class="a4-page-sheet">
+            <div class="a4-top-bar">
+              <span>নির্বাচনী ভোটার স্লিপ (A4 প্রিন্ট লেআউট — প্রতি পৃষ্ঠায় ৮টি স্লিপ)</span>
+              <span>✂ কাটার জন্য ডটেড লাইন বরাবর কাটুন / Dotted lines for cutting</span>
+            </div>
+            <div class="a4-grid-8">${cells.join('')}</div>
+          </div>
+        `);
       }
       return pages.join('');
     }
@@ -1819,7 +1882,7 @@
     }
 
     // =========================================================================
-    // 7. ADMIN (PASSWORD VERIFIED VIA admin_auth.json + BUILD & DOWNLOAD JSON ONLY)
+    // 7. ADMIN (PASSWORD VERIFIED VIA admin_auth.json + BUILD & DOWNLOAD JSON)
     // =========================================================================
     let uploadedFileQueue = [];
 
