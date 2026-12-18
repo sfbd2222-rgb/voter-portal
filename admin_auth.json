@@ -1,4 +1,6 @@
 {
   "adminPassHash": "d58103308b9f646ad81329ae3a328b15240aa0cafbee88323e1c69c26c724ade",
-  "algorithm": "SHA-256"
+  "algorithm": "SHA-256",
+  "cloudUrl": "https://voter-app-e5f4b-default-rtdb.firebaseio.com",
+  "campaignId": "voter_app_01"
 }
