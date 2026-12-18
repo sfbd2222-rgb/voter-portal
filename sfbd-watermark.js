@@ -3,7 +3,7 @@
 
   const CONFIG = {
     brand: "SFBD",
-    subtitle: "Qatar Support",
+    subtitle: "Help & Support",
     initials: "SF",
     avatarUrl: "https://i.ibb.co/RT4gYTGF/SAVE-20251228-232728-1.png",
     phoneRaw: "+97466002898",
