@@ -190,13 +190,11 @@
     </div>
   </div>
 
-  <!-- Main App Shell (Hidden until Firebase & data load finishes) -->
+  <!-- Main App Shell -->
   <div id="app-shell" class="hidden">
 
-    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
 
-    <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-40 hero-gradient text-white shadow-lg no-print">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
@@ -239,7 +237,6 @@
       </div>
     </header>
 
-    <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
 
       <!-- TAB 1: VOTER SEARCH -->
@@ -353,7 +350,7 @@
           </div>
           <h3 id="empty-state-title" class="text-lg font-bold text-slate-800">কোনো ভোটার ডাটা পাওয়া যায়নি</h3>
           <p id="empty-state-desc" class="text-sm text-slate-500 max-w-lg mx-auto">
-            অনলাইন সার্ভার বা JSON ফাইলে কোনো ভোটার ডাটা পাওয়া যায়নি।
+            বর্তমানে কোনো ভোটার তালিকা পাওয়া যায়নি।
           </p>
         </div>
 
@@ -519,7 +516,7 @@
         <div id="bulk-slips-container" class="overflow-x-auto pb-4"></div>
       </section>
 
-      <!-- TAB 4: ADMIN (NO FIREBASE URL INPUT BOX) -->
+      <!-- TAB 4: ADMIN -->
       <section id="tab-admin" class="tab-section hidden space-y-6">
         <div id="admin-lock-screen" class="glass-card rounded-2xl p-8 max-w-md mx-auto text-center space-y-4 shadow-md my-6">
           <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
@@ -541,7 +538,7 @@
               <i data-lucide="sliders" class="w-5 h-5 text-emerald-400"></i>
               <div>
                 <h2 class="text-base sm:text-lg font-bold leading-tight">অ্যাডমিন কন্ট্রোল প্যানেল</h2>
-                <p class="text-[11px] text-slate-300">প্রার্থীর তথ্য, ছবি, প্রতীক, পদবি এডিট এবং Firebase সিঙ্ক</p>
+                <p class="text-[11px] text-slate-300">প্রার্থীর তথ্য, ছবি, প্রতীক ও পদবি ব্যবস্থাপনা</p>
               </div>
             </div>
             <button onclick="lockAdmin()" class="px-3.5 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-bold rounded-xl transition-colors">
@@ -553,7 +550,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div>
                 <h3 class="text-lg font-bold text-slate-900">প্রার্থী, প্রতীক ও ইউনিয়ন সেটিংস এডিটর</h3>
-                <p class="text-xs text-slate-500">Firebase কনফিগ <code class="font-mono">admin_auth.json</code> থেকে স্বয়ংক্রিয়ভাবে লোড হয়</p>
+                <p class="text-xs text-slate-500">পরিবর্তন করলে ব্যানার ও স্লিপে সাথে সাথে আপডেট হবে</p>
               </div>
               <span id="cloud-sync-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700"></span>
             </div>
@@ -635,7 +632,7 @@
                 <i data-lucide="file-json" class="w-4 h-4"></i> config.json ডাউনলোড
               </button>
               <button onclick="saveCandidateAndOnlineConfig()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow flex items-center gap-1.5">
-                <i data-lucide="cloud-upload" class="w-4 h-4"></i> Firebase-এ সেভ ও আপডেট করুন
+                <i data-lucide="cloud-upload" class="w-4 h-4"></i> সেভ ও আপডেট করুন
               </button>
             </div>
           </div>
@@ -699,7 +696,6 @@
       </section>
     </main>
 
-    <!-- Mobile Bottom Nav -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)] no-print">
       <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-emerald-700 bg-emerald-50 font-bold text-[11px]">
         <i data-lucide="search" class="w-5 h-5 mb-0.5"></i> অনুসন্ধান
@@ -718,7 +714,6 @@
       </button>
     </nav>
 
-    <!-- Slip Modal -->
     <div id="slip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4 no-print">
       <div class="bg-white rounded-3xl max-w-[460px] w-full overflow-hidden shadow-2xl border border-slate-200">
         <div class="bg-[#1e293b] text-white px-4 py-3 flex items-center justify-between gap-2">
@@ -752,9 +747,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. STATE (NO DEFAULT UNION/CANDIDATE/FIREBASE INPUT IN ADMIN)
-    // =========================================================================
     let expectedAdminHash = "";
     let allVoters = [];
     let filteredVoters = [];
@@ -895,9 +887,6 @@
       return [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    // =========================================================================
-    // 2. BENGALI & TEXT HELPERS
-    // =========================================================================
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
     function toBn(num) {
       if (num === null || num === undefined || num === '') return '';
@@ -937,17 +926,6 @@
       setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
     }
 
-    function buildScannableQRPayload(voter) {
-      const voterNoEn = toEn(voter.v || '').replace(/\s+/g, '');
-      const serialEn = toEn(voter.s || '');
-      const dobEn = toEn(voter.d || '');
-      const genderEn = voter.g === 'পুরুষ' ? 'Male' : (voter.g === 'মহিলা' ? 'Female' : '');
-      return [`VOTER:${voterNoEn}`, `SL:${serialEn}`, `GEN:${genderEn}`, `DOB:${dobEn}`].filter(p => !p.endsWith(':')).join('|');
-    }
-
-    // =========================================================================
-    // 3. UI CONFIG SYNC (NO HARDCODED FALLBACKS)
-    // =========================================================================
     function applySiteConfigToUI() {
       document.title = siteConfig.electionName || 'ভোটার সহায়িকা';
       document.getElementById('header-election-title').textContent = siteConfig.electionName || '';
@@ -992,10 +970,10 @@
       if (statusBadge) {
         if (getCleanCloudBase() && getCleanCampaignId()) {
           statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-900';
-          statusBadge.textContent = `Firebase কানেক্টেড (${getCleanCampaignId()})`;
+          statusBadge.textContent = 'সক্রিয়';
         } else {
-          statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800';
-          statusBadge.textContent = 'admin_auth.json এ Firebase তথ্য নেই';
+          statusBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700';
+          statusBadge.textContent = 'অফলাইন';
         }
       }
       lucide.createIcons();
@@ -1083,7 +1061,7 @@
       };
 
       const ok = await cloudWrite('config', payload);
-      showToast(ok ? 'Firebase-এ সেভ হয়েছে' : 'Firebase-এ সেভ করা যায়নি', ok ? 'success' : 'error');
+      showToast(ok ? 'সেভ হয়েছে' : 'সেভ করা যায়নি', ok ? 'success' : 'error');
     }
 
     function downloadConfigJSON() {
@@ -1101,18 +1079,11 @@
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = 'config.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = 'config.json';
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
       showToast('config.json ডাউনলোড হয়েছে');
     }
 
-    // =========================================================================
-    // 4. ONLINE DATA DISCOVERY & INITIALIZATION (LOADING FIRST)
-    // =========================================================================
     async function discoverDataJsonFiles() {
       const discovered = new Set();
       const ignored = new Set(['config.json', 'admin_auth.json', 'centers.json', 'package.json', 'package-lock.json']);
@@ -1159,13 +1130,12 @@
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
 
-      setLoadingStatus('admin_auth.json লোড হচ্ছে...');
+      setLoadingStatus('প্রাথমিক তথ্য লোড হচ্ছে...');
       await loadAdminAuthFromJSON();
 
-      setLoadingStatus('Firebase থেকে কনফিগ ও ফেভারিট লোড হচ্ছে...');
+      setLoadingStatus('তথ্য সিঙ্ক হচ্ছে...');
       await Promise.all([syncConfigFromCloud(), syncFavoritesFromCloud()]);
 
-      // Optional local config.json only if Firebase had no config
       if (!siteConfig.candidateName && !siteConfig.unionName) {
         try {
           const res = await fetch('./config.json', { cache: 'no-store' });
@@ -1188,7 +1158,6 @@
       setLoadingStatus('ভোটার তালিকা লোড হচ্ছে...');
       let combined = [];
 
-      // 1) Try Firebase voters node first
       const remoteVoters = await cloudRead('voters');
       if (Array.isArray(remoteVoters) && remoteVoters.length > 0) {
         combined = combined.concat(remoteVoters);
@@ -1196,7 +1165,6 @@
         combined = combined.concat(Object.values(remoteVoters));
       }
 
-      // 2) Also discover online JSON files (centers.json / GitHub repo)
       const files = await discoverDataJsonFiles();
       for (const filePath of files) {
         try {
@@ -1223,9 +1191,6 @@
       hideLoadingOverlay();
     });
 
-    // =========================================================================
-    // 5. NORMALIZE, DEDUPLICATE, FILTERS, CARDS, SLIPS, DASHBOARD, ADMIN
-    // =========================================================================
     function normalizeRecord(item, idx, fallbackMeta = {}) {
       const s = item.s || item.sl || item['ক্রমিক নং'] || toBn(String(idx + 1).padStart(3, '0'));
       const n = item.n || item.name || item['ভোটারের নাম'] || item['নাম'] || '';
@@ -1468,8 +1433,8 @@
 
       const favMap = {};
       favoriteSet.forEach(id => { favMap[id] = true; });
-      const ok = await cloudWrite('favorites', favMap);
-      showToast(added ? (ok ? 'ফেভারিটে Firebase-এ সেভ হয়েছে' : 'ফেভারিটে সেভ হয়েছে') : 'ফেভারিট থেকে সরানো হয়েছে');
+      await cloudWrite('favorites', favMap);
+      showToast(added ? 'ফেভারিটে সেভ হয়েছে' : 'ফেভারিট থেকে সরানো হয়েছে');
     }
 
     function updateFavoriteCounters() {
