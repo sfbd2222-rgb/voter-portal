@@ -13,20 +13,14 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Chart.js for Analytics -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- SheetJS (XLSX) for Building JSON in Admin -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-
   <!-- html2canvas for Slip PNG Export & Share -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
 
   <!-- Real Scannable QR Code Generator (qrcode-generator) -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest" defer></script>
 
   <script>
     tailwind.config = {
@@ -61,7 +55,7 @@
       gap: 14px;
       padding: 24px;
       text-align: center;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.2s ease;
     }
 
     .spinner-ring {
@@ -125,8 +119,6 @@
 
     .ns-election-heading { font-weight: 700; color: #0f172a; line-height: 1.2; }
     .ns-ward-ribbon-row { display: flex; align-items: center; justify-content: center; gap: 6px; }
-    .ns-skew-bars { display: flex; align-items: center; gap: 2.5px; }
-    .ns-skew-bars span { display: inline-block; background: #1e3a5f; transform: skewX(-22deg); border-radius: 1px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .ns-ward-pill { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); color: #ffffff; font-weight: 700; border-radius: 999px; line-height: 1.2; white-space: nowrap; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .ns-mid-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .ns-photo-card { flex-shrink: 0; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; padding: 2.5px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); overflow: hidden; }
@@ -134,7 +126,6 @@
     .ns-center-role { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .ns-role-big { font-weight: 700; color: #0f172a; line-height: 1.1; }
     .ns-role-pill-wrap { display: flex; align-items: center; justify-content: center; gap: 5px; width: 100%; }
-    .ns-role-line { flex: 1; max-width: 24px; height: 1.5px; background: #94a3b8; }
     .ns-role-pill { background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%); color: #ffffff; font-weight: 700; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.18); -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .ns-symbol-card { flex-shrink: 0; border: 2px solid #cbd5e1; border-radius: 10px; background: #ffffff; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12); }
     .ns-symbol-img-box { flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; padding: 3px; background: #ffffff; overflow: hidden; }
@@ -244,7 +235,7 @@
         <div id="candidate-hero-banner" class="hero-gradient rounded-2xl p-4 sm:p-6 text-white shadow-lg relative overflow-hidden">
           <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-4 text-center md:text-left flex-col sm:flex-row">
-              <img id="banner-candidate-photo" src="" alt=""
+              <img id="banner-candidate-photo" src="" alt="" decoding="async"
                 class="hidden w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-amber-300/80 shadow-md bg-emerald-950" />
               <div>
                 <span id="banner-election-badge" class="hidden inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/30 mb-1"></span>
@@ -758,6 +749,8 @@
     let slipColorMode = 'color';
 
     const STORAGE_FAV_KEY = 'smart_voter_favorite_ids_v1';
+    const STORAGE_CFG_CACHE_KEY = 'voter_cfg_cache_v1';
+    const STORAGE_VOTERS_CACHE_KEY = 'voter_list_cache_v1';
     let favoriteSet = new Set(JSON.parse(localStorage.getItem(STORAGE_FAV_KEY) || '[]'));
 
     let siteConfig = {
@@ -774,6 +767,31 @@
       campaignId: ""
     };
 
+    const loadedScripts = new Set();
+    function loadScriptOnce(src) {
+      if (loadedScripts.has(src)) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === '1') { loadedScripts.add(src); return resolve(); }
+          existing.addEventListener('load', () => { loadedScripts.add(src); resolve(); }, { once: true });
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => { s.dataset.loaded = '1'; loadedScripts.add(src); resolve(); };
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
     function setLoadingStatus(msg) {
       const el = document.getElementById('loading-status-text');
       if (el) el.textContent = msg;
@@ -785,7 +803,7 @@
       if (shell) shell.classList.remove('hidden');
       if (overlay) {
         overlay.style.opacity = '0';
-        setTimeout(() => overlay.remove(), 260);
+        setTimeout(() => overlay.remove(), 200);
       }
     }
 
@@ -799,6 +817,20 @@
 
     function isFirebaseRTDB(url) {
       return /firebaseio\.com|firebasedatabase\.app/i.test(url);
+    }
+
+    async function fetchJsonSafe(url, timeoutMs = 4500) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: 'default', signal: ctrl.signal });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      } finally {
+        clearTimeout(t);
+      }
     }
 
     async function cloudWrite(pathSuffix, payloadObj) {
@@ -829,62 +861,31 @@
       const base = getCleanCloudBase();
       const cid = getCleanCampaignId();
       if (!base || !cid) return null;
-      try {
-        if (isFirebaseRTDB(base)) {
-          const res = await fetch(`${base}/campaigns/${cid}/${pathSuffix}.json`, { cache: 'no-store' });
-          if (!res.ok) return null;
-          return await res.json();
-        }
-        const sep = base.includes('?') ? '&' : '?';
-        const res = await fetch(`${base}${sep}campaignId=${encodeURIComponent(cid)}&path=${encodeURIComponent(pathSuffix)}`, { cache: 'no-store' });
-        if (!res.ok) return null;
-        const json = await res.json();
-        return json && json.data !== undefined ? json.data : json;
-      } catch (e) {
-        return null;
+      if (isFirebaseRTDB(base)) {
+        return await fetchJsonSafe(`${base}/campaigns/${cid}/${pathSuffix}.json`);
       }
+      const sep = base.includes('?') ? '&' : '?';
+      const json = await fetchJsonSafe(`${base}${sep}campaignId=${encodeURIComponent(cid)}&path=${encodeURIComponent(pathSuffix)}`);
+      return json && json.data !== undefined ? json.data : json;
     }
 
-    async function loadAdminAuthFromJSON() {
+    function saveCacheSnapshot(votersList) {
       try {
-        const res = await fetch('./admin_auth.json', { cache: 'no-store' });
-        if (res.ok) {
-          const authData = await res.json();
-          if (authData && typeof authData === 'object') {
-            expectedAdminHash = (authData.adminPassHash || '').trim().toLowerCase();
-            if (authData.cloudUrl) siteConfig.cloudUrl = String(authData.cloudUrl).trim();
-            if (authData.campaignId) siteConfig.campaignId = String(authData.campaignId).trim();
-          }
+        localStorage.setItem(STORAGE_CFG_CACHE_KEY, JSON.stringify({
+          electionName: siteConfig.electionName,
+          candidateName: siteConfig.candidateName,
+          designation: siteConfig.designation,
+          unionName: siteConfig.unionName,
+          symbolName: siteConfig.symbolName,
+          symbolEmoji: siteConfig.symbolEmoji,
+          symbolImg: siteConfig.symbolImg,
+          candidateImg: siteConfig.candidateImg,
+          slogan: siteConfig.slogan
+        }));
+        if (Array.isArray(votersList) && votersList.length <= 4000) {
+          localStorage.setItem(STORAGE_VOTERS_CACHE_KEY, JSON.stringify(votersList.map(({ _searchIndex, ...rest }) => rest)));
         }
       } catch (e) {}
-    }
-
-    async function syncConfigFromCloud() {
-      const remoteCfg = await cloudRead('config');
-      if (remoteCfg && typeof remoteCfg === 'object') {
-        const keepCloud = siteConfig.cloudUrl;
-        const keepCid = siteConfig.campaignId;
-        siteConfig = Object.assign({}, siteConfig, remoteCfg);
-        if (keepCloud) siteConfig.cloudUrl = keepCloud;
-        if (keepCid) siteConfig.campaignId = keepCid;
-      }
-    }
-
-    async function syncFavoritesFromCloud() {
-      const remoteFavs = await cloudRead('favorites');
-      if (remoteFavs && typeof remoteFavs === 'object') {
-        const ids = Array.isArray(remoteFavs)
-          ? remoteFavs
-          : Object.entries(remoteFavs).filter(([, v]) => Boolean(v)).map(([k]) => k);
-        favoriteSet = new Set(ids);
-        localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify([...favoriteSet]));
-      }
-    }
-
-    async function sha256Hex(text) {
-      const buf = new TextEncoder().encode(text);
-      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
-      return [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
     const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
@@ -957,7 +958,7 @@
         symbolBox.classList.remove('hidden');
         symbolBox.classList.add('flex');
         if (siteConfig.symbolImg) {
-          symbolWrap.innerHTML = `<img src="${siteConfig.symbolImg}" class="w-full h-full object-contain p-1" />`;
+          symbolWrap.innerHTML = `<img src="${siteConfig.symbolImg}" decoding="async" class="w-full h-full object-contain p-1" />`;
         } else {
           symbolWrap.textContent = siteConfig.symbolEmoji || '';
         }
@@ -976,7 +977,7 @@
           statusBadge.textContent = 'অফলাইন';
         }
       }
-      lucide.createIcons();
+      refreshIcons();
     }
 
     function populateAdminConfigForm() {
@@ -1047,6 +1048,7 @@
       siteConfig.symbolImg = (document.getElementById('cfg-symbol-img-url').value || '').trim();
 
       applySiteConfigToUI();
+      saveCacheSnapshot(allVoters);
 
       const payload = {
         electionName: siteConfig.electionName,
@@ -1084,111 +1086,115 @@
       showToast('config.json ডাউনলোড হয়েছে');
     }
 
-    async function discoverDataJsonFiles() {
-      const discovered = new Set();
-      const ignored = new Set(['config.json', 'admin_auth.json', 'centers.json', 'package.json', 'package-lock.json']);
-
-      try {
-        const res = await fetch('./centers.json', { cache: 'no-store' });
-        if (res.ok) {
-          const list = await res.json();
-          const items = Array.isArray(list) ? list : (list.files || list.centers || []);
-          items.forEach(item => {
-            if (typeof item === 'string' && item.trim()) {
-              const name = item.endsWith('.json') ? item : `${item}.json`;
-              if (!ignored.has(name.toLowerCase())) discovered.add(name);
-            } else if (item && item.file) {
-              discovered.add(item.file);
-            }
-          });
-        }
-      } catch (e) {}
-
-      try {
-        const host = window.location.hostname;
-        if (host.endsWith('.github.io')) {
-          const owner = host.split('.')[0];
-          const parts = window.location.pathname.split('/').filter(Boolean);
-          const repo = parts[0] || `${owner}.github.io`;
-          const apiRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/`, { cache: 'no-store' });
-          if (apiRes.ok) {
-            const files = await apiRes.json();
-            if (Array.isArray(files)) {
-              files.forEach(f => {
-                if (f.type === 'file' && f.name.toLowerCase().endsWith('.json') && !ignored.has(f.name.toLowerCase())) {
-                  discovered.add(f.name);
-                }
-              });
-            }
-          }
-        }
-      } catch (e) {}
-
-      return [...discovered];
+    async function sha256Hex(text) {
+      const buf = new TextEncoder().encode(text);
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      return [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      lucide.createIcons();
+    async function loadFreshDataParallel() {
+      const ignored = new Set(['config.json', 'admin_auth.json', 'centers.json', 'package.json', 'package-lock.json']);
+      const [authData, localCfg, centersList] = await Promise.all([
+        fetchJsonSafe('./admin_auth.json'),
+        fetchJsonSafe('./config.json'),
+        fetchJsonSafe('./centers.json')
+      ]);
 
-      setLoadingStatus('প্রাথমিক তথ্য লোড হচ্ছে...');
-      await loadAdminAuthFromJSON();
-
-      setLoadingStatus('তথ্য সিঙ্ক হচ্ছে...');
-      await Promise.all([syncConfigFromCloud(), syncFavoritesFromCloud()]);
-
-      if (!siteConfig.candidateName && !siteConfig.unionName) {
-        try {
-          const res = await fetch('./config.json', { cache: 'no-store' });
-          if (res.ok) {
-            const cfg = await res.json();
-            if (cfg && typeof cfg === 'object') {
-              const keepCloud = siteConfig.cloudUrl;
-              const keepCid = siteConfig.campaignId;
-              siteConfig = Object.assign({}, siteConfig, cfg);
-              if (keepCloud) siteConfig.cloudUrl = keepCloud;
-              if (keepCid) siteConfig.campaignId = keepCid;
-            }
-          }
-        } catch (e) {}
+      if (authData && typeof authData === 'object') {
+        expectedAdminHash = (authData.adminPassHash || '').trim().toLowerCase();
+        if (authData.cloudUrl) siteConfig.cloudUrl = String(authData.cloudUrl).trim();
+        if (authData.campaignId) siteConfig.campaignId = String(authData.campaignId).trim();
       }
 
-      applySiteConfigToUI();
-      populateAdminConfigForm();
+      const keepCloud = siteConfig.cloudUrl;
+      const keepCid = siteConfig.campaignId;
+      if (localCfg && typeof localCfg === 'object') {
+        siteConfig = Object.assign({}, siteConfig, localCfg);
+      }
 
-      setLoadingStatus('ভোটার তালিকা লোড হচ্ছে...');
+      const remoteCfg = await cloudRead('config');
+      if (remoteCfg && typeof remoteCfg === 'object') {
+        siteConfig = Object.assign({}, siteConfig, remoteCfg);
+      }
+      if (keepCloud) siteConfig.cloudUrl = keepCloud;
+      if (keepCid) siteConfig.campaignId = keepCid;
+
+      const fileSet = new Set();
+      if (centersList) {
+        const items = Array.isArray(centersList) ? centersList : (centersList.files || centersList.centers || []);
+        items.forEach(item => {
+          if (typeof item === 'string' && item.trim()) {
+            const name = item.endsWith('.json') ? item : `${item}.json`;
+            if (!ignored.has(name.toLowerCase())) fileSet.add(name);
+          } else if (item && item.file) {
+            fileSet.add(item.file);
+          }
+        });
+      }
+
+      const [remoteVoters, remoteFavs, ...fileResults] = await Promise.all([
+        cloudRead('voters'),
+        cloudRead('favorites'),
+        ...[...fileSet].map(async (filePath) => {
+          const encoded = filePath.split('/').map(s => encodeURIComponent(s)).join('/');
+          const data = await fetchJsonSafe(`./${encoded}`);
+          const list = Array.isArray(data) ? data : (data?.voters || data?.data || []);
+          const categoryName = extractCategoryNameFromFilename(filePath);
+          return list.map(rec => ({ ...rec, c: rec.c || rec.center || rec['কেন্দ্র'] || categoryName }));
+        })
+      ]);
+
+      if (remoteFavs && typeof remoteFavs === 'object') {
+        const ids = Array.isArray(remoteFavs)
+          ? remoteFavs
+          : Object.entries(remoteFavs).filter(([, v]) => Boolean(v)).map(([k]) => k);
+        favoriteSet = new Set(ids);
+        localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify([...favoriteSet]));
+      }
+
       let combined = [];
-
-      const remoteVoters = await cloudRead('voters');
       if (Array.isArray(remoteVoters) && remoteVoters.length > 0) {
         combined = combined.concat(remoteVoters);
       } else if (remoteVoters && typeof remoteVoters === 'object') {
         combined = combined.concat(Object.values(remoteVoters));
       }
-
-      const files = await discoverDataJsonFiles();
-      for (const filePath of files) {
-        try {
-          const encoded = filePath.split('/').map(s => encodeURIComponent(s)).join('/');
-          const res = await fetch(`./${encoded}`, { cache: 'no-store' });
-          if (res.ok) {
-            const data = await res.json();
-            const list = Array.isArray(data) ? data : (data.voters || data.data || []);
-            if (Array.isArray(list) && list.length > 0) {
-              const categoryName = extractCategoryNameFromFilename(filePath);
-              combined = combined.concat(list.map(rec => ({ ...rec, c: rec.c || rec.center || rec['কেন্দ্র'] || categoryName })));
-            }
-          }
-        } catch (e) {}
-      }
+      fileResults.forEach(arr => { if (Array.isArray(arr) && arr.length) combined = combined.concat(arr); });
 
       const deduped = deduplicateVotersList(combined);
       allVoters = deduped.uniqueList;
+      saveCacheSnapshot(allVoters);
 
+      applySiteConfigToUI();
+      populateAdminConfigForm();
       populateFilterDropdowns();
       updateFavoriteCounters();
       applyFilters();
+    }
 
-      hideLoadingOverlay();
+    window.addEventListener('DOMContentLoaded', async () => {
+      refreshIcons();
+
+      let usedCache = false;
+      try {
+        const cachedCfg = JSON.parse(localStorage.getItem(STORAGE_CFG_CACHE_KEY) || 'null');
+        const cachedVoters = JSON.parse(localStorage.getItem(STORAGE_VOTERS_CACHE_KEY) || 'null');
+        if (cachedCfg && typeof cachedCfg === 'object') {
+          siteConfig = Object.assign({}, siteConfig, cachedCfg);
+          applySiteConfigToUI();
+        }
+        if (Array.isArray(cachedVoters) && cachedVoters.length > 0) {
+          allVoters = cachedVoters.map((r, i) => normalizeRecord(r, i));
+          populateFilterDropdowns();
+          updateFavoriteCounters();
+          applyFilters();
+          usedCache = true;
+          hideLoadingOverlay();
+        }
+      } catch (e) {}
+
+      if (!usedCache) setLoadingStatus('ডাটা লোড হচ্ছে...');
+      await loadFreshDataParallel();
+      if (!usedCache) hideLoadingOverlay();
     });
 
     function normalizeRecord(item, idx, fallbackMeta = {}) {
@@ -1203,15 +1209,22 @@
       const ar = String(item.ar || item.area || item['এলাকা'] || fallbackMeta.area || '').trim() || a;
       const g = String(item.g || item.gender || item['লিঙ্গ'] || fallbackMeta.gender || '').trim();
       const c = String(item.c || item.center || item['কেন্দ্র'] || fallbackMeta.center || '').trim();
-      const age = calculateAge(d);
+      const age = item.age ?? calculateAge(d);
       const voterKey = toEn(v).replace(/\s+/g, '').trim();
 
       return {
-        id: voterKey ? `nid_${voterKey}` : `voter_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+        id: item.id || (voterKey ? `nid_${voterKey}` : `voter_${idx}_${Math.random().toString(36).slice(2, 6)}`),
         voterKey, s: String(s).trim(), n: String(n).trim(), v, f: String(f).trim(), m: String(m).trim(),
         o: String(o).trim(), d: toBn(String(d).trim()), a, ar, g, c, age,
-        _searchIndex: normalizeBn(`${s} ${n} ${v} ${f} ${m} ${d} ${a} ${ar} ${c}`)
+        _searchIndex: null
       };
+    }
+
+    function getSearchIndex(voter) {
+      if (voter._searchIndex === null) {
+        voter._searchIndex = normalizeBn(`${voter.s} ${voter.n} ${voter.v} ${voter.f} ${voter.m} ${voter.d} ${voter.a} ${voter.ar} ${voter.c}`);
+      }
+      return voter._searchIndex;
     }
 
     function deduplicateVotersList(records) {
@@ -1244,8 +1257,14 @@
         return;
       }
 
-      const centers = [...new Set(allVoters.map(x => x.c).filter(Boolean))].sort();
-      const occs = [...new Set(allVoters.map(x => x.o).filter(Boolean))].sort();
+      const centerCounts = new Map();
+      const occSet = new Set();
+      allVoters.forEach(v => {
+        if (v.c) centerCounts.set(v.c, (centerCounts.get(v.c) || 0) + 1);
+        if (v.o) occSet.add(v.o);
+      });
+      const centers = [...centerCounts.keys()].sort();
+      const occs = [...occSet].sort();
 
       centerSel.disabled = false;
       centerSel.className = 'w-full px-3 py-2 bg-emerald-50/70 border-2 border-emerald-200 rounded-xl text-sm font-bold text-emerald-950 focus:border-emerald-600 outline-none';
@@ -1255,7 +1274,7 @@
       bulkCenterSel.innerHTML = '<option value="">সকল কেন্দ্র</option>';
 
       centers.forEach(ct => {
-        const count = allVoters.filter(v => v.c === ct).length;
+        const count = centerCounts.get(ct) || 0;
         centerSel.innerHTML += `<option value="${ct}">${ct} (${toBn(count)})</option>`;
         bulkCenterSel.innerHTML += `<option value="${ct}">${ct}</option>`;
       });
@@ -1274,23 +1293,29 @@
 
     function updateAreaDropdownByCenter(selectedCenter) {
       if (!allVoters.length) return;
-      const source = selectedCenter ? allVoters.filter(x => x.c === selectedCenter) : allVoters;
-      const areas = [...new Set(source.map(x => x.ar || x.a).filter(Boolean))].sort();
+      const areas = new Set();
+      allVoters.forEach(x => {
+        if (!selectedCenter || x.c === selectedCenter) {
+          const val = x.ar || x.a;
+          if (val) areas.add(val);
+        }
+      });
+      const sorted = [...areas].sort();
       const areaSel = document.getElementById('filter-area');
       const prev = areaSel.value;
       areaSel.innerHTML = '<option value="">সকল ঠিকানা / এলাকা</option>';
-      areas.forEach(ar => { areaSel.innerHTML += `<option value="${ar}">${ar}</option>`; });
-      if (areas.includes(prev)) areaSel.value = prev;
+      sorted.forEach(ar => { areaSel.innerHTML += `<option value="${ar}">${ar}</option>`; });
+      if (sorted.includes(prev)) areaSel.value = prev;
 
       const bulkAreaSel = document.getElementById('bulk-area');
       bulkAreaSel.innerHTML = '<option value="">সকল ঠিকানা / এলাকা</option>';
-      areas.forEach(ar => { bulkAreaSel.innerHTML += `<option value="${ar}">${ar}</option>`; });
+      sorted.forEach(ar => { bulkAreaSel.innerHTML += `<option value="${ar}">${ar}</option>`; });
     }
 
     let searchTimer;
     document.getElementById('search-input').addEventListener('input', () => {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(() => { activeFamilyFilter = null; document.getElementById('active-family-filter-tag').classList.add('hidden'); applyFilters(); }, 120);
+      searchTimer = setTimeout(() => { activeFamilyFilter = null; document.getElementById('active-family-filter-tag').classList.add('hidden'); applyFilters(); }, 100);
     });
     document.getElementById('filter-center').addEventListener('change', (e) => {
       activeFamilyFilter = null; document.getElementById('active-family-filter-tag').classList.add('hidden');
@@ -1309,7 +1334,7 @@
         renderVoterCards(); return;
       }
       const queryRaw = document.getElementById('search-input').value.trim();
-      const queryNorm = normalizeBn(queryRaw);
+      const queryNorm = queryRaw ? normalizeBn(queryRaw) : '';
       const center = document.getElementById('filter-center').value;
       const area = document.getElementById('filter-area').value;
       const gender = document.getElementById('filter-gender').value;
@@ -1328,7 +1353,7 @@
         if (gender && voter.g !== gender) return false;
         if (occ && voter.o !== occ) return false;
         if (favFilter === 'favorites' && !favoriteSet.has(voter.id)) return false;
-        if (queryNorm && !voter._searchIndex.includes(queryNorm)) return false;
+        if (queryNorm && !getSearchIndex(voter).includes(queryNorm)) return false;
         return true;
       });
 
@@ -1420,7 +1445,7 @@
           </div>
         `;
       }).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
 
     async function toggleFavorite(voterId) {
@@ -1544,7 +1569,7 @@
       document.getElementById('single-slip-preview').innerHTML = buildSlipHTML(voter, false);
       const modal = document.getElementById('slip-modal');
       modal.classList.remove('hidden'); modal.classList.add('flex');
-      lucide.createIcons();
+      refreshIcons();
     }
     function closeSlipModal() {
       const modal = document.getElementById('slip-modal');
@@ -1557,7 +1582,7 @@
       printArea.classList.remove('hidden'); window.print(); printArea.classList.add('hidden');
     }
     async function saveSlipPNGOnly() {
-      if (!activeSlipVoter) return;
+      if (!activeSlipVoter || typeof html2canvas !== 'function') return;
       const slipEl = document.querySelector('#single-slip-preview .voter-slip-box');
       const canvas = await html2canvas(slipEl, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
@@ -1568,7 +1593,7 @@
       showToast('PNG সেভ হয়েছে');
     }
     async function shareSlipPNGWithText() {
-      if (!activeSlipVoter) return;
+      if (!activeSlipVoter || typeof html2canvas !== 'function') return;
       const slipEl = document.querySelector('#single-slip-preview .voter-slip-box');
       const canvas = await html2canvas(slipEl, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
       const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
@@ -1648,7 +1673,8 @@
     }
 
     let occChartInstance = null, ageChartInstance = null;
-    function renderDashboard() {
+    async function renderDashboard() {
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js');
       const total = allVoters.length;
       const male = allVoters.filter(v => v.g === 'পুরুষ').length;
       const female = total - male;
@@ -1710,7 +1736,10 @@
 
     async function unlockAdmin() {
       const inputEl = document.getElementById('admin-pin-input');
-      if (!expectedAdminHash) await loadAdminAuthFromJSON();
+      if (!expectedAdminHash) {
+        const authData = await fetchJsonSafe('./admin_auth.json');
+        if (authData) expectedAdminHash = (authData.adminPassHash || '').trim().toLowerCase();
+      }
       const digest = await sha256Hex(inputEl.value);
       if (expectedAdminHash && digest === expectedAdminHash) {
         inputEl.value = '';
@@ -1736,6 +1765,7 @@
           const parsed = JSON.parse(await file.text());
           rawRecords = Array.isArray(parsed) ? parsed : (parsed.voters || parsed.data || []);
         } else {
+          await loadScriptOnce('https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js');
           const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
           rawRecords = XLSX.utils.sheet_to_json(wb.Sheets[wb.Sheets['ভোটার তালিকা'] ? 'ভোটার তালিকা' : wb.SheetNames[0]], { defval: '' });
         }
@@ -1774,7 +1804,7 @@
           <td class="py-2 px-3 text-center"><button onclick="uploadedFileQueue.splice(${idx},1);renderFileQueueTable();" class="text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
         </tr>
       `).join('');
-      lucide.createIcons();
+      refreshIcons();
     }
     function clearFileQueue() { uploadedFileQueue = []; renderFileQueueTable(); }
     function downloadGeneratedJSON() {
@@ -1808,7 +1838,7 @@
       });
       if (tabName === 'dashboard') renderDashboard();
       if (tabName === 'bulk-print') renderBulkPreview();
-      lucide.createIcons();
+      refreshIcons();
     }
   </script>
 </body>
