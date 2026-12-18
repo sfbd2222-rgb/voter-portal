@@ -78,8 +78,8 @@
       <div class="sfbd-wm-sub">Help</div>
     </div>
     <div class="sfbd-wm-actions">
-      <a class="sfbd-wm-wa" href="https://wa.me/97400000000?text=Hi%2C%20need%20help" target="_blank" rel="noopener noreferrer">Chat</a>
-      <button type="button" class="sfbd-wm-cp" data-num="+974 0000 0000" title="Copy Number">
+      <a class="sfbd-wm-wa" href="https://wa.me/97466002898?text=Hi%2C%20need%20help" target="_blank" rel="noopener noreferrer">Chat</a>
+      <button type="button" class="sfbd-wm-cp" data-num="+974 6600 2898" title="Copy Number">
         <span class="sfbd-cp-text">Copy</span>
       </button>
     </div>
