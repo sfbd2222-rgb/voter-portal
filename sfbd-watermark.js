@@ -113,7 +113,7 @@
   wrap.setAttribute("aria-label", "Support watermark");
   wrap.innerHTML = `
     <div class="sfbd-wm-avatar-wrap" title="Drag up/down">
-      <img class="sfbd-wm-avatar" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="SFBD Profile" />
+      <img class="sfbd-wm-avatar" src="https://i.ibb.co/RT4gYTGF/SAVE-20251228-232728-1.png" alt="SFBD Profile" />
       <span class="sfbd-wm-status" title="Online"></span>
     </div>
     <div class="sfbd-wm-info" title="Drag up/down">
