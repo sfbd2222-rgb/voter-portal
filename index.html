@@ -148,8 +148,11 @@
     .a4-preview-wrapper { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 16px; }
     .a4-page-sheet { width: 210mm; height: 297mm; background: #ffffff; margin: 0 auto; padding: 0.1mm; box-sizing: border-box; display: flex; flex-direction: column; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); border: 1px solid #cbd5e1; transform-origin: top center; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .a4-grid-4 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0; }
+    .a4-grid-9 { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 0; }
     .a4-cell { position: relative; padding: 4mm; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
+    .a4-grid-9 .a4-cell { padding: 2mm; }
     .a4-cell > .voter-slip-box { width: 100%; height: 100%; max-width: 100%; max-height: 100%; justify-content: space-between; }
+    .a4-grid-9 .a4-cell > .voter-slip-box { width: 150%; height: 150%; max-width: none; max-height: none; transform: scale(0.6666); transform-origin: center center; flex-shrink: 0; }
     .a4-cell.col-left { border-right: 1px dashed #475569; }
     .a4-cell.row-top { border-bottom: 1px dashed #475569; }
     .cut-scissor-h { position: absolute; bottom: -6px; left: 3px; background: #ffffff; color: #1e293b; font-size: 9px; line-height: 1; padding: 0 2px; z-index: 5; user-select: none; }
@@ -462,8 +465,8 @@
         <div class="glass-card rounded-2xl p-5 shadow-sm space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl font-bold text-slate-900">কেন্দ্র ও এলাকাভিত্তিক বাল্ক ভোটার স্লিপ প্রিন্ট (A4 — প্রতি পৃষ্ঠায় ৪টি / ২×২)</h2>
-              <p class="text-xs sm:text-sm text-slate-500">সিঙ্গেল স্লিপের হুবহু ডিজাইনে A4 পৃষ্ঠায় সমান ৪ ভাগে (২×২)</p>
+              <h2 class="text-xl font-bold text-slate-900">কেন্দ্র ও এলাকাভিত্তিক বাল্ক ভোটার স্লিপ প্রিন্ট (A4 — ২×২ / ৩×৩)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">সিঙ্গেল স্লিপের হুবহু ডিজাইনে A4 পৃষ্ঠায় সমান ৪ ভাগে (২×২) অথবা ৯ ভাগে (৩×৩)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button id="bulk-fav-only-btn" onclick="toggleBulkFavoritesMode()" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm rounded-xl flex items-center gap-1.5 transition-all">
@@ -500,7 +503,13 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span id="bulk-preview-count" class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">কোনো ডাটা নেই</span>
-            <button onclick="renderBulkPreview()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl">প্রিভিউ আপডেট করুন</button>
+            <div class="flex items-center gap-2">
+              <select id="bulk-grid-mode" onchange="renderBulkPreview()" class="px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-emerald-600">
+                <option value="2x2">২×২ (প্রতি পৃষ্ঠায় ৪টি)</option>
+                <option value="3x3">৩×৩ (প্রতি পৃষ্ঠায় ৯টি)</option>
+              </select>
+              <button onclick="renderBulkPreview()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl">প্রিভিউ আপডেট করুন</button>
+            </div>
           </div>
         </div>
 
@@ -1622,21 +1631,28 @@
 
     function buildA4EightUpPagesHTML(list) {
       if (!list.length) return '';
+      const gridMode = document.getElementById('bulk-grid-mode')?.value || '2x2';
+      const cols = gridMode === '3x3' ? 3 : 2;
+      const rows = gridMode === '3x3' ? 3 : 2;
+      const perPage = cols * rows;
+      const gridClass = gridMode === '3x3' ? 'a4-grid-9' : 'a4-grid-4';
       const pages = [];
-      for (let p = 0; p < list.length; p += 4) {
-        const chunk = list.slice(p, p + 4);
+      for (let p = 0; p < list.length; p += perPage) {
+        const chunk = list.slice(p, p + perPage);
         const cells = [];
-        for (let i = 0; i < 4; i++) {
-          const col = i % 2, row = Math.floor(i / 2), voter = chunk[i];
+        for (let i = 0; i < perPage; i++) {
+          const col = i % cols, row = Math.floor(i / cols), voter = chunk[i];
+          const isNotLastCol = col < cols - 1;
+          const isNotLastRow = row < rows - 1;
           cells.push(`
-            <div class="a4-cell ${col === 0 ? 'col-left' : 'col-right'} ${row === 0 ? 'row-top' : 'row-bottom'}">
-              ${row === 0 ? `<span class="cut-scissor-h">✂</span>` : ''}
-              ${col === 0 ? `<span class="cut-scissor-v">✂</span>` : ''}
+            <div class="a4-cell ${isNotLastCol ? 'col-left' : 'col-right'} ${isNotLastRow ? 'row-top' : 'row-bottom'}">
+              ${isNotLastRow ? `<span class="cut-scissor-h">✂</span>` : ''}
+              ${isNotLastCol ? `<span class="cut-scissor-v">✂</span>` : ''}
               ${voter ? buildSlipHTML(voter, false) : ''}
             </div>
           `);
         }
-        pages.push(`<div class="a4-page-sheet"><div class="a4-grid-4">${cells.join('')}</div></div>`);
+        pages.push(`<div class="a4-page-sheet"><div class="${gridClass}">${cells.join('')}</div></div>`);
       }
       return pages.join('');
     }
@@ -1656,8 +1672,10 @@
 
     function renderBulkPreview() {
       const list = getBulkFilteredVoters();
+      const gridMode = document.getElementById('bulk-grid-mode')?.value || '2x2';
+      const perPage = gridMode === '3x3' ? 9 : 4;
       document.getElementById('bulk-preview-count').textContent = list.length
-        ? `${toBn(list.length)}টি স্লিপ প্রস্তুত (${toBn(Math.ceil(list.length / 4))}টি A4 পৃষ্ঠা)`
+        ? `${toBn(list.length)}টি স্লিপ প্রস্তুত (${toBn(Math.ceil(list.length / perPage))}টি A4 পৃষ্ঠা)`
         : 'কোনো ডাটা নেই';
       document.getElementById('bulk-slips-container').innerHTML = `<div class="a4-preview-wrapper">${buildA4EightUpPagesHTML(list)}</div>`;
       requestAnimationFrame(fitA4SheetsToContainer);
