@@ -1590,22 +1590,104 @@
       printArea.innerHTML = `<div style="max-width:380px; margin:10px auto;">${buildSlipHTML(activeSlipVoter, false)}</div>`;
       printArea.classList.remove('hidden'); window.print(); printArea.classList.add('hidden');
     }
+
+    async function captureSlipCanvas() {
+      const slipEl = document.querySelector('#single-slip-preview .voter-slip-box');
+      if (!slipEl || typeof html2canvas !== 'function') return null;
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const cloneWrap = document.createElement('div');
+      cloneWrap.style.position = 'fixed';
+      cloneWrap.style.left = '-99999px';
+      cloneWrap.style.top = '0';
+      cloneWrap.style.width = '430px';
+      cloneWrap.style.background = '#ffffff';
+      cloneWrap.style.padding = '8px';
+      cloneWrap.style.zIndex = '-1';
+
+      const clone = slipEl.cloneNode(true);
+      clone.style.width = '414px';
+      clone.style.maxWidth = '414px';
+      clone.style.margin = '0';
+      clone.style.boxShadow = 'none';
+
+      cloneWrap.appendChild(clone);
+      document.body.appendChild(cloneWrap);
+
+      try {
+        const canvas = await html2canvas(clone, {
+          scale: 3,
+          useCORS: true,
+          allowTaint: true,
+          backgroundColor: '#ffffff',
+          logging: false,
+          onclone: (doc) => {
+            doc.querySelectorAll('.ns-top-bismillah, .ns-ward-pill, .ns-role-pill, .ns-symbol-footer, .ns-candidate-bar, .ns-slip-pill, .ns-label-pill, .ns-value-box, .ns-serial-box, .ns-gender-tag, .ns-election-heading, .ns-role-big, .ns-slogan-text, .ns-bottom-note').forEach(el => {
+              el.style.lineHeight = '1.55';
+              el.style.overflow = 'visible';
+              el.style.boxSizing = 'border-box';
+            });
+            doc.querySelectorAll('.ns-label-pill, .ns-ward-pill, .ns-role-pill, .ns-slip-pill, .ns-candidate-bar, .ns-top-bismillah, .ns-symbol-footer').forEach(el => {
+              el.style.display = 'inline-flex';
+              el.style.alignItems = 'center';
+              el.style.justifyContent = 'center';
+              el.style.paddingTop = '4px';
+              el.style.paddingBottom = '5px';
+            });
+            doc.querySelectorAll('.ns-candidate-bar').forEach(el => {
+              el.style.display = 'flex';
+              el.style.width = '100%';
+            });
+            doc.querySelectorAll('.ns-value-box, .ns-serial-box').forEach(el => {
+              el.style.display = 'flex';
+              el.style.alignItems = 'center';
+              el.style.minHeight = '28px';
+              el.style.paddingTop = '3px';
+              el.style.paddingBottom = '4px';
+            });
+            doc.querySelectorAll('.ns-gender-tag').forEach(el => {
+              el.style.display = 'inline-flex';
+              el.style.alignItems = 'center';
+              el.style.justifyContent = 'center';
+              el.style.paddingTop = '2px';
+              el.style.paddingBottom = '3px';
+            });
+            doc.querySelectorAll('.ns-value-box > span:first-child').forEach(el => {
+              el.style.overflow = 'visible';
+              el.style.lineHeight = '1.5';
+            });
+          }
+        });
+        return canvas;
+      } finally {
+        cloneWrap.remove();
+      }
+    }
+
     async function saveSlipPNGOnly() {
       if (!activeSlipVoter || typeof html2canvas !== 'function') return;
-      const slipEl = document.querySelector('#single-slip-preview .voter-slip-box');
-      const canvas = await html2canvas(slipEl, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const canvas = await captureSlipCanvas();
+      if (!canvas) return;
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png', 1.0));
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = `voter_slip_${toEn(activeSlipVoter.s) || 'card'}.png`;
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      a.href = url;
+      a.download = `voter_slip_${toEn(activeSlipVoter.s) || 'card'}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
       showToast('PNG সেভ হয়েছে');
     }
+
     async function shareSlipPNGWithText() {
       if (!activeSlipVoter || typeof html2canvas !== 'function') return;
-      const slipEl = document.querySelector('#single-slip-preview .voter-slip-box');
-      const canvas = await html2canvas(slipEl, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
-      const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+      const canvas = await captureSlipCanvas();
+      if (!canvas) return;
+      const blob = await new Promise(r => canvas.toBlob(r, 'image/png', 1.0));
       const file = new File([blob], `voter_slip_${toEn(activeSlipVoter.s) || 'card'}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ title: activeSlipVoter.n, files: [file] });
