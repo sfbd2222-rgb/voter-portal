@@ -1431,15 +1431,19 @@
       /* Fresh list ene merge, jate kono key na muche */
       let existing = Array.isArray(accessUsers) ? accessUsers : [];
       const data = await fetchJsonSafe(base + '/access/users.json');
-      const list = data && (Array.isArray(data) ? data : Object.values(data));
-      if (list && list.length) existing = list;
+      const firebaseList = data && (Array.isArray(data) ? data : Object.values(data));
+      if (firebaseList && firebaseList.length) {
+        const merged = new Map(existing.map(u => [u.keyHash, u]));
+        firebaseList.forEach(u => merged.set(u.keyHash, u));
+        existing = [...merged.values()];
+      }
       const byHash = new Map(existing.map(u => [u.keyHash, u]));
       pendingAccessEntries.forEach(u => byHash.set(u.keyHash, u));
       pendingRemovedHashes.forEach(h => byHash.delete(h));
       const users = [...byHash.values()];
       try {
         /* Prottek entry alada kore save: rules-e admin entry surakkhito thakbe */
-        const existingByHash = new Map(existing.map(u => [u.keyHash, JSON.stringify(u)]));
+        const existingByHash = new Map((firebaseList || []).map(u => [u.keyHash, JSON.stringify(u)]));
         for (const u of users) {
           if (existingByHash.get(u.keyHash) === JSON.stringify(u)) continue;
           const res = await fetch(base + '/access/users/' + u.keyHash + '.json', {
