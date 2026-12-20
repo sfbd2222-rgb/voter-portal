@@ -1,0 +1,12 @@
+{
+  "users": [
+    {
+      "keyHash": "e645cd3bda79e809421664a180e3cdb24db39110c183798173fcbb9101bd24d7",
+      "name": "SHAHARUL ISLAM SHADHIN",
+      "union": "রহিমগঞ্জ",
+      "base": "data/rahimganj/",
+      "campaignId": "voter_app_01",
+      "isAdmin": true
+    }
+  ]
+}

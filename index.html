@@ -200,6 +200,31 @@
   </div>
 
   <!-- Main App Shell -->
+
+  <div id="access-login-overlay" class="fixed inset-0 z-[9998] hidden items-center justify-center p-4" style="background:linear-gradient(135deg,#022c22 0%,#065f46 55%,#047857 100%)">
+    <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+        <i data-lucide="key-round" class="w-7 h-7"></i>
+      </div>
+      <h2 class="text-xl font-bold text-slate-900">অ্যাকসেস কী দিয়ে লগইন করুন</h2>
+      <p class="text-xs text-slate-500">আপনাকে দেওয়া গোপন অ্যাকসেস কী লিখুন — আপনার ইউনিয়নের ডাটাই শুধু দেখা যাবে</p>
+      <input type="password" id="access-key-input" placeholder="অ্যাকসেস কী লিখুন"
+        onkeydown="if(event.key==='Enter') submitAccessKey()"
+        class="w-full text-center tracking-wider text-base font-bold py-3 bg-slate-50 border-2 border-slate-200 focus:border-emerald-600 rounded-xl outline-none" />
+      <button onclick="submitAccessKey()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition-all">
+        লগইন করুন
+      </button>
+      <div class="border-t border-slate-200 pt-4 space-y-2">
+        <p class="text-xs text-slate-500">অ্যাকসেস কী নেই বা সমস্যা হচ্ছে?</p>
+        <p class="text-sm font-bold text-slate-800">Admin: SHAHARUL ISLAM SHADHIN</p>
+        <a href="https://wa.me/97466002898?text=Assalamu%20alaikum%2C%20voter%20website-er%20access%20key%20lagbe" target="_blank" rel="noopener"
+           class="inline-flex items-center justify-center gap-2 w-full py-2.5 bg-[#25D366] hover:bg-[#1eb856] text-white font-bold text-sm rounded-xl shadow transition-all">
+          <i data-lucide="message-circle" class="w-4 h-4"></i> WhatsApp: +974 6600 2898
+        </a>
+      </div>
+    </div>
+  </div>
+
   <div id="app-shell" class="hidden">
 
     <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 md:px-0"></div>
@@ -235,6 +260,9 @@
             </button>
           </div>
 
+          <button id="access-logout-btn" onclick="logoutAccessUser()" class="hidden items-center gap-1.5 bg-white/10 hover:bg-rose-500/40 border border-white/15 px-3 py-2 rounded-xl transition-colors cursor-pointer text-xs font-bold" title="লগআউট">
+            <i data-lucide="log-out" class="w-4 h-4"></i> লগআউট
+          </button>
           <button onclick="openFavoritesBulkPrint()" class="flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/15 px-3 py-1.5 rounded-xl transition-colors cursor-pointer" title="সেভ করা ফেভারিট স্লিপ প্রিন্ট করুন">
             <i data-lucide="heart" class="w-4 h-4 text-rose-300 fill-rose-300"></i>
             <div class="text-right leading-tight">
@@ -651,18 +679,60 @@
               </button>
             </div>
           </div>
+
+          <div class="glass-card rounded-2xl p-5 sm:p-6 shadow-md space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 shadow">
+                <i data-lucide="key-round" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">ব্যক্তি অনুযায়ী অ্যাকসেস কী</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">প্রত্যেক ব্যক্তির জন্য আলাদা কী বানান। তার ডাটা রাখুন আলাদা ফোল্ডারে (যেমন <span class="font-mono">data/rahimganj/</span> — ভিতরে তার config.json, centers.json ও ডাটা JSON), অথবা Firebase-এ আলাদা Campaign ID দিন (প্রার্থীর নাম-ছবি তখন Firebase থেকেই আসবে)। তৈরি এন্ট্রি repo-র <span class="font-mono">access.json</span>-এর users তালিকায় যোগ করুন।</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input type="text" id="acc-name" placeholder="ব্যক্তির নাম" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl text-sm outline-none" />
+              <input type="text" id="acc-union" placeholder="ইউনিয়নের নাম" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl text-sm outline-none" />
+              <input type="text" id="acc-base" placeholder="ডাটা ফোল্ডার, যেমন data/rahimganj/" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl text-sm font-mono outline-none" />
+              <input type="text" id="acc-key" placeholder="গোপন অ্যাকসেস কী (ব্যক্তিকে দেবেন)" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl text-sm font-mono outline-none" />
+              <input type="text" id="acc-campaign" placeholder="Firebase Campaign ID (ঐচ্ছিক, যেমন voter_app_02)" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-emerald-600 rounded-xl text-sm font-mono outline-none sm:col-span-2" />
+            </div>
+            <textarea id="acc-output" readonly class="hidden w-full h-28 px-3 py-2 bg-slate-900 text-emerald-300 rounded-xl text-xs font-mono"></textarea>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="generateAccessEntry()" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow flex items-center gap-1.5">
+                <i data-lucide="key-round" class="w-4 h-4"></i> এন্ট্রি তৈরি করুন
+              </button>
+              <button onclick="downloadAccessJsonTemplate()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center gap-1.5">
+                <i data-lucide="file-json" class="w-4 h-4"></i> access.json ডাউনলোড
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 5: JSON GENERATOR -->
+      <!-- TAB 5: PDF/ZIP CONVERTER (admin locked) -->
       <section id="tab-json-tools" class="tab-section hidden space-y-6">
-        <div class="glass-card rounded-3xl p-5 sm:p-7 border-2 border-emerald-500/30 shadow-lg space-y-5">
+        <div id="vt-lock-screen" class="glass-card rounded-2xl p-8 max-w-md mx-auto text-center space-y-4 shadow-md my-6">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+            <i data-lucide="lock" class="w-7 h-7"></i>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900">কনভার্টার লক করা আছে</h2>
+          <p class="text-xs text-slate-500">PDF/ZIP কনভার্টার ব্যবহার করতে অ্যাডমিন পাসওয়ার্ড দিন</p>
+          <input type="password" id="vt-pin-input" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন"
+            onkeydown="if(event.key==='Enter') unlockConverter()"
+            class="w-full text-center tracking-wider text-base font-bold py-3 bg-slate-50 border-2 border-slate-200 focus:border-emerald-600 rounded-xl outline-none" />
+          <button onclick="unlockConverter()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow transition-all">
+            প্রবেশ করুন
+          </button>
+        </div>
+
+        <div id="vt-unlocked-content" class="hidden glass-card rounded-3xl p-5 sm:p-7 border-2 border-emerald-500/30 shadow-lg space-y-5">
           <div class="flex items-start gap-3">
             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center shrink-0 shadow-lg">
               <i data-lucide="file-archive" class="w-6 h-6"></i>
             </div>
             <div>
-              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">পাসওয়ার্ড ছাড়াই উন্মুক্ত টুল • ব্রাউজারেই প্রসেস হয়, সার্ভারে আপলোড হয় না</span>
+              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-1">শুধু অ্যাডমিনের জন্য • ব্রাউজারেই প্রসেস হয়, সার্ভারে আপলোড হয় না</span>
               <h2 class="text-lg sm:text-2xl font-bold text-slate-900">ভোটার লিস্ট PDF / ZIP কনভার্টার</h2>
               <p class="text-xs sm:text-sm text-slate-600 mt-1">নির্বাচন কমিশনের ভোটার লিস্ট PDF অথবা অনেক PDF-সহ ZIP ফাইল দিন — সরাসরি <b>Excel</b> ও <b>JSON</b> ডাউনলোড করুন। Excel থেকে JSON বানানোর ঝামেলা আর নেই। প্রতিটি ফাইল অটো-ভেরিফাই হবে (মোট সংখ্যা, ক্রমিক, অপঠিত অক্ষর)।</p>
             </div>
@@ -1141,12 +1211,108 @@
       return [...new Uint8Array(hashBuf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
+    /* ===== Access-key login (per-person union data) =====
+       Repo-te access.json thakle login lagbe, na thakle ager motoi cholbe.
+       access.json format:
+       { "users": [ { "keyHash": "<sha256 of key>", "name": "Person Name",
+                      "union": "রহিমগঞ্জ", "base": "data/rahimganj/" } ] }
+       Prottek user-er folder-e tar nijer config.json + centers.json + data JSON thakbe. */
+    let accessUsers = null;      // null = access.json nai (open mode)
+    let currentAccessUser = null;
+    const STORAGE_ACCESS_KEY = 'evoter_access_key_hash_v1';
+
+    async function loadAccessUsers() {
+      const data = await fetchJsonSafe('./access.json');
+      if (data && Array.isArray(data.users) && data.users.length) {
+        accessUsers = data.users;
+        const saved = localStorage.getItem(STORAGE_ACCESS_KEY) || '';
+        currentAccessUser = accessUsers.find(u =>
+          (u.keyHash || '').trim().toLowerCase() === saved) || null;
+      }
+      return accessUsers;
+    }
+    function showAccessLogin() {
+      hideLoadingOverlay();
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('access-login-overlay').classList.remove('hidden');
+      document.getElementById('access-login-overlay').classList.add('flex');
+      refreshIcons();
+      setTimeout(() => document.getElementById('access-key-input')?.focus(), 50);
+    }
+    async function submitAccessKey() {
+      const key = document.getElementById('access-key-input').value.trim();
+      if (!key) return;
+      const hash = await sha256Hex(key);
+      const user = (accessUsers || []).find(u =>
+        (u.keyHash || '').trim().toLowerCase() === hash);
+      if (!user) { showToast('ভুল অ্যাকসেস কী', 'error'); return; }
+      localStorage.setItem(STORAGE_ACCESS_KEY, hash);
+      currentAccessUser = user;
+      document.getElementById('access-login-overlay').classList.add('hidden');
+      document.getElementById('access-login-overlay').classList.remove('flex');
+      showToast(`স্বাগতম${user.name ? ', ' + user.name : ''}${user.union ? ' • ' + user.union : ''}`);
+      await loadFreshDataParallel();
+      updateAccessUserUI();
+    }
+    function logoutAccessUser() {
+      localStorage.removeItem(STORAGE_ACCESS_KEY);
+      localStorage.removeItem(STORAGE_VOTERS_CACHE_KEY);
+      localStorage.removeItem(STORAGE_CFG_CACHE_KEY);
+      location.reload();
+    }
+    function updateAccessUserUI() {
+      const btn = document.getElementById('access-logout-btn');
+      if (btn) {
+        if (currentAccessUser) {
+          btn.classList.remove('hidden');
+          btn.classList.add('flex');
+          btn.title = `${currentAccessUser.name || ''} ${currentAccessUser.union || ''} — লগআউট`;
+        } else { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+      }
+      /* Admin + Converter shudhu admin-er jonno; prarthi access key diye dhukle dekhbe na */
+      const isAdminUser = !accessUsers || Boolean(currentAccessUser && currentAccessUser.isAdmin);
+      document.querySelectorAll('[data-tab="admin"], [data-tab="json-tools"]').forEach(el => {
+        el.style.display = isAdminUser ? '' : 'none';
+      });
+    }
+    /* Admin panel: notun access key banano */
+    async function generateAccessEntry() {
+      const name = document.getElementById('acc-name').value.trim();
+      const union = document.getElementById('acc-union').value.trim();
+      const base = document.getElementById('acc-base').value.trim();
+      const key = document.getElementById('acc-key').value.trim();
+      const campaignId = document.getElementById('acc-campaign').value.trim();
+      if (!key || (!base && !campaignId)) { showToast('অ্যাকসেস কী এবং ফোল্ডার অথবা Campaign ID দিন', 'error'); return; }
+      const entry = { keyHash: await sha256Hex(key), name, union };
+      if (base) entry.base = base.endsWith('/') ? base : base + '/';
+      if (campaignId) entry.campaignId = campaignId;
+      const out = document.getElementById('acc-output');
+      out.value = JSON.stringify(entry, null, 2);
+      out.classList.remove('hidden');
+      showToast('access.json-এ যোগ করার এন্ট্রি তৈরি হয়েছে');
+    }
+    function downloadAccessJsonTemplate() {
+      const entryText = document.getElementById('acc-output').value.trim();
+      let users = [];
+      if (entryText) { try { users = [JSON.parse(entryText)]; } catch (e) {} }
+      const blob = new Blob([JSON.stringify({ users }, null, 2)],
+                            { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'access.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    }
+
     async function loadFreshDataParallel() {
-      const ignored = new Set(['config.json', 'admin_auth.json', 'centers.json', 'package.json', 'package-lock.json']);
+      if (accessUsers === null) await loadAccessUsers();
+      if (accessUsers && !currentAccessUser) { showAccessLogin(); return; }
+      updateAccessUserUI();
+      const userBase = currentAccessUser ? (currentAccessUser.base || '') : '';
+      const ignored = new Set(['config.json', 'admin_auth.json', 'centers.json', 'access.json', 'package.json', 'package-lock.json']);
       const [authData, localCfg, centersList] = await Promise.all([
         fetchJsonSafe('./admin_auth.json'),
-        fetchJsonSafe('./config.json'),
-        fetchJsonSafe('./centers.json')
+        fetchJsonSafe(`./${userBase}config.json`),
+        fetchJsonSafe(`./${userBase}centers.json`)
       ]);
 
       if (authData && typeof authData === 'object') {
@@ -1155,13 +1321,18 @@
         if (authData.campaignId) siteConfig.campaignId = String(authData.campaignId).trim();
       }
 
+      if (currentAccessUser) {
+        if (currentAccessUser.cloudUrl) siteConfig.cloudUrl = String(currentAccessUser.cloudUrl).trim();
+        if (currentAccessUser.campaignId) siteConfig.campaignId = String(currentAccessUser.campaignId).trim();
+      }
+      const useCloud = !currentAccessUser || Boolean(currentAccessUser.campaignId);
       const keepCloud = siteConfig.cloudUrl;
       const keepCid = siteConfig.campaignId;
       if (localCfg && typeof localCfg === 'object') {
         siteConfig = Object.assign({}, siteConfig, localCfg);
       }
 
-      const remoteCfg = await cloudRead('config');
+      const remoteCfg = useCloud ? await cloudRead('config') : null;
       if (remoteCfg && typeof remoteCfg === 'object') {
         siteConfig = Object.assign({}, siteConfig, remoteCfg);
       }
@@ -1182,11 +1353,11 @@
       }
 
       const [remoteVoters, remoteFavs, ...fileResults] = await Promise.all([
-        cloudRead('voters'),
-        cloudRead('favorites'),
+        useCloud ? cloudRead('voters') : null,
+        useCloud ? cloudRead('favorites') : null,
         ...[...fileSet].map(async (filePath) => {
           const encoded = filePath.split('/').map(s => encodeURIComponent(s)).join('/');
-          const data = await fetchJsonSafe(`./${encoded}`);
+          const data = await fetchJsonSafe(`./${userBase}${encoded}`);
           const list = Array.isArray(data) ? data : (data?.voters || data?.data || []);
           const categoryName = extractCategoryNameFromFilename(filePath);
           return list.map(rec => ({ ...rec, c: rec.c || rec.center || rec['কেন্দ্র'] || categoryName }));
@@ -1224,7 +1395,9 @@
       refreshIcons();
 
       let usedCache = false;
+      await loadAccessUsers();
       try {
+        if (accessUsers && !currentAccessUser) throw new Error('login required');
         const cachedCfg = JSON.parse(localStorage.getItem(STORAGE_CFG_CACHE_KEY) || 'null');
         const cachedVoters = JSON.parse(localStorage.getItem(STORAGE_VOTERS_CACHE_KEY) || 'null');
         if (cachedCfg && typeof cachedCfg === 'object') {
@@ -1885,6 +2058,8 @@
         inputEl.value = '';
         document.getElementById('admin-lock-screen').classList.add('hidden');
         document.getElementById('admin-unlocked-content').classList.remove('hidden');
+        document.getElementById('vt-lock-screen')?.classList.add('hidden');
+        document.getElementById('vt-unlocked-content')?.classList.remove('hidden');
         populateAdminConfigForm();
         showToast('অ্যাডমিন প্যানেল আনলক হয়েছে');
       } else {
@@ -1894,6 +2069,28 @@
     function lockAdmin() {
       document.getElementById('admin-unlocked-content').classList.add('hidden');
       document.getElementById('admin-lock-screen').classList.remove('hidden');
+      document.getElementById('vt-unlocked-content')?.classList.add('hidden');
+      document.getElementById('vt-lock-screen')?.classList.remove('hidden');
+    }
+    async function unlockConverter() {
+      const inputEl = document.getElementById('vt-pin-input');
+      if (!expectedAdminHash) {
+        const authData = await fetchJsonSafe('./admin_auth.json');
+        if (authData) expectedAdminHash = (authData.adminPassHash || '').trim().toLowerCase();
+      }
+      const digest = await sha256Hex(inputEl.value);
+      if (expectedAdminHash && digest === expectedAdminHash) {
+        inputEl.value = '';
+        document.getElementById('vt-lock-screen').classList.add('hidden');
+        document.getElementById('vt-unlocked-content').classList.remove('hidden');
+        document.getElementById('admin-lock-screen')?.classList.add('hidden');
+        document.getElementById('admin-unlocked-content')?.classList.remove('hidden');
+        populateAdminConfigForm();
+        showToast('কনভার্টার আনলক হয়েছে');
+        refreshIcons();
+      } else {
+        showToast('ভুল পাসওয়ার্ড', 'error');
+      }
     }
 
 /* ===== PDF/ZIP -> Excel/JSON converter (Election Commission legacy Bangla font) ===== */
@@ -2285,6 +2482,11 @@ if (typeof module !== 'undefined' && module.exports){
     });
 
     function switchTab(tabName) {
+      if ((tabName === 'admin' || tabName === 'json-tools') && accessUsers &&
+          !(currentAccessUser && currentAccessUser.isAdmin)) {
+        showToast('এই অংশ শুধু অ্যাডমিনের জন্য', 'error');
+        return;
+      }
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       document.getElementById(`tab-${tabName}`).classList.remove('hidden');
       document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
