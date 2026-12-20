@@ -9,6 +9,11 @@
   "background_color": "#065f46",
   "theme_color": "#065f46",
   "icons": [
-    { "src": "https://i.ibb.co/4RsQjBDH/SAVE-20251228-232728-1.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "https://www.idea.int/sites/default/files/styles/webp_1024/public/2024-02/iStock-184835530.jpg.webp?itok=1BaO0OV-",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    }
   ]
 }
