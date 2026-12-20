@@ -1,0 +1,14 @@
+{
+  "name": "ভোটার তথ্য সেবা",
+  "short_name": "ভোটার তথ্য",
+  "description": "ভোটার অনুসন্ধান ও স্লিপ প্রিন্ট",
+  "lang": "bn",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#065f46",
+  "theme_color": "#065f46",
+  "icons": [
+    { "src": "https://i.ibb.co/4RsQjBDH/SAVE-20251228-232728-1.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
