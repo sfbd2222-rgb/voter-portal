@@ -845,35 +845,6 @@
               </button>
             </div>
           </div>
-          <div class="border-t-2 border-dashed border-slate-200 pt-5 space-y-4">
-            <div class="flex items-start gap-3">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-800 text-white flex items-center justify-center shrink-0 shadow-lg">
-                <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
-              </div>
-              <div>
-                <h3 class="text-base sm:text-xl font-bold text-slate-900">Excel থেকে JSON কনভার্টার</h3>
-                <p class="text-xs sm:text-sm text-slate-600 mt-1">Excel ফাইল দিন — ওয়েবসাইটের JSON বানিয়ে দেবে। প্রথম সারিতে কলামের নাম থাকতে হবে: <b>ক্রমিক নং, নাম, ভোটার নং, পিতার নাম, মাতার নাম, পেশা, জন্ম তারিখ, ঠিকানা</b>। সাথে <b>ভোটার এলাকা</b> আর <b>পুরুষ/মহিলা</b> কলাম থাকলে কেন্দ্র অনুযায়ী আলাদা JSON-ও হবে।</p>
-              </div>
-            </div>
-            <label for="xl-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-3xl p-6 cursor-pointer transition-all text-center">
-              <i data-lucide="upload-cloud" class="w-10 h-10 text-emerald-600 mb-2"></i>
-              <span class="text-sm font-bold text-slate-800">Excel ফাইল (.xlsx) বেছে নিন</span>
-              <span class="text-xs text-slate-500 mt-1">আমাদের কনভার্টারের বানানো Excel সরাসরি চলবে</span>
-              <input type="file" id="xl-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="xlHandleFile(this.files[0]); this.value='';" />
-            </label>
-            <div id="xl-result" class="hidden bg-slate-900 text-white rounded-3xl p-4 sm:p-5 space-y-3">
-              <p id="xl-summary" class="text-xs sm:text-sm font-bold"></p>
-              <div class="flex flex-col sm:flex-row gap-3">
-                <button onclick="xlDownloadJSON()" class="flex-1 px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow flex items-center justify-center gap-1.5">
-                  <i data-lucide="file-json" class="w-4 h-4"></i> JSON ডাউনলোড
-                </button>
-                <button onclick="xlDownloadPerCenter()" class="flex-1 px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5">
-                  <i data-lucide="folder-archive" class="w-4 h-4"></i> কেন্দ্র অনুযায়ী আলাদা JSON (ZIP)
-                </button>
-              </div>
-              <p class="text-[11px] text-slate-400">ZIP-এ centers.json-সহ সব ফাইল থাকবে — GitHub-এর data ফোল্ডারে আপলোড করলেই ওয়েবসাইটে চলবে। ডুপ্লিকেট ভোটার নম্বর অটো বাদ যাবে।</p>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -905,6 +876,35 @@
             </div>
           </div>
 
+          <div class="border-2 border-emerald-500/30 rounded-3xl p-4 sm:p-5 bg-emerald-50/30 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-800 text-white flex items-center justify-center shrink-0 shadow-lg">
+                <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-xl font-bold text-slate-900">Excel থেকে JSON কনভার্টার</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Excel ফাইল দিন — ওয়েবসাইটের JSON বানিয়ে দেবে। প্রথম সারিতে কলামের নাম থাকতে হবে: <b>ক্রমিক নং, নাম, ভোটার নং, পিতার নাম, মাতার নাম, পেশা, জন্ম তারিখ, ঠিকানা</b>। সাথে <b>ভোটার এলাকা</b> আর <b>পুরুষ/মহিলা</b> কলাম থাকলে কেন্দ্র অনুযায়ী আলাদা JSON-ও হবে।</p>
+              </div>
+            </div>
+            <label for="xl-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-3xl p-6 cursor-pointer transition-all text-center">
+              <i data-lucide="upload-cloud" class="w-10 h-10 text-emerald-600 mb-2"></i>
+              <span class="text-sm font-bold text-slate-800">Excel ফাইল (.xlsx) বেছে নিন</span>
+              <span class="text-xs text-slate-500 mt-1">আমাদের কনভার্টারের বানানো Excel সরাসরি চলবে</span>
+              <input type="file" id="xl-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="xlHandleFile(this.files[0]); this.value='';" />
+            </label>
+            <div id="xl-result" class="hidden bg-slate-900 text-white rounded-3xl p-4 sm:p-5 space-y-3">
+              <p id="xl-summary" class="text-xs sm:text-sm font-bold"></p>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="xlDownloadJSON()" class="flex-1 px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow flex items-center justify-center gap-1.5">
+                  <i data-lucide="file-json" class="w-4 h-4"></i> JSON ডাউনলোড
+                </button>
+                <button onclick="xlDownloadPerCenter()" class="flex-1 px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5">
+                  <i data-lucide="folder-archive" class="w-4 h-4"></i> কেন্দ্র অনুযায়ী আলাদা JSON (ZIP)
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400">ZIP-এ centers.json-সহ সব ফাইল থাকবে — GitHub-এর data ফোল্ডারে আপলোড করলেই ওয়েবসাইটে চলবে। ডুপ্লিকেট ভোটার নম্বর অটো বাদ যাবে।</p>
+            </div>
+          </div>
           <label id="vt-dropzone" for="vt-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-3xl p-8 cursor-pointer transition-all text-center">
             <i data-lucide="upload-cloud" class="w-12 h-12 text-emerald-600 mb-2"></i>
             <span class="text-sm sm:text-base font-bold text-slate-800">এখানে ক্লিক করুন অথবা ZIP / PDF ফাইল টেনে ছাড়ুন</span>
