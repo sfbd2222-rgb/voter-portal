@@ -845,6 +845,35 @@
               </button>
             </div>
           </div>
+          <div class="border-t-2 border-dashed border-slate-200 pt-5 space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-green-800 text-white flex items-center justify-center shrink-0 shadow-lg">
+                <i data-lucide="file-spreadsheet" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-xl font-bold text-slate-900">Excel থেকে JSON কনভার্টার</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">Excel ফাইল দিন — ওয়েবসাইটের JSON বানিয়ে দেবে। প্রথম সারিতে কলামের নাম থাকতে হবে: <b>ক্রমিক নং, নাম, ভোটার নং, পিতার নাম, মাতার নাম, পেশা, জন্ম তারিখ, ঠিকানা</b>। সাথে <b>ভোটার এলাকা</b> আর <b>পুরুষ/মহিলা</b> কলাম থাকলে কেন্দ্র অনুযায়ী আলাদা JSON-ও হবে।</p>
+              </div>
+            </div>
+            <label for="xl-file-input" class="flex flex-col items-center justify-center border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/50 hover:bg-emerald-50 rounded-3xl p-6 cursor-pointer transition-all text-center">
+              <i data-lucide="upload-cloud" class="w-10 h-10 text-emerald-600 mb-2"></i>
+              <span class="text-sm font-bold text-slate-800">Excel ফাইল (.xlsx) বেছে নিন</span>
+              <span class="text-xs text-slate-500 mt-1">আমাদের কনভার্টারের বানানো Excel সরাসরি চলবে</span>
+              <input type="file" id="xl-file-input" accept=".xlsx,.xls,.csv" class="hidden" onchange="xlHandleFile(this.files[0]); this.value='';" />
+            </label>
+            <div id="xl-result" class="hidden bg-slate-900 text-white rounded-3xl p-4 sm:p-5 space-y-3">
+              <p id="xl-summary" class="text-xs sm:text-sm font-bold"></p>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="xlDownloadJSON()" class="flex-1 px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm rounded-xl shadow flex items-center justify-center gap-1.5">
+                  <i data-lucide="file-json" class="w-4 h-4"></i> JSON ডাউনলোড
+                </button>
+                <button onclick="xlDownloadPerCenter()" class="flex-1 px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm rounded-xl flex items-center justify-center gap-1.5">
+                  <i data-lucide="folder-archive" class="w-4 h-4"></i> কেন্দ্র অনুযায়ী আলাদা JSON (ZIP)
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-400">ZIP-এ centers.json-সহ সব ফাইল থাকবে — GitHub-এর data ফোল্ডারে আপলোড করলেই ওয়েবসাইটে চলবে। ডুপ্লিকেট ভোটার নম্বর অটো বাদ যাবে।</p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -2854,6 +2883,65 @@ if (typeof module !== 'undefined' && module.exports){
       const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
       vtDownloadBlob(blob, vtBaseName() + '_json_files.zip');
       showToast(`${toBn(vtFiles.length)}টি JSON ফাইলের ZIP ডাউনলোড হয়েছে`);
+    }
+
+    /* ===== Excel -> JSON ===== */
+    let xlRecords = [], xlBaseName = 'voters';
+    const XL_COLMAP = {
+      s:['ক্রমিক নং','ক্রমিক','serial','s'], n:['নাম','name','n'], v:['ভোটার নং','ভোটার নম্বর','voter','v'],
+      f:['পিতার নাম','পিতা','father','f'], m:['মাতার নাম','মাতা','mother','m'], o:['পেশা','occupation','o'],
+      d:['জন্ম তারিখ','জন্ম','dob','d'], a:['ঠিকানা','address','a'],
+      ar:['ভোটার এলাকা','এলাকা','area','ar'], g:['পুরুষ/মহিলা','লিঙ্গ','gender','g'], c:['কেন্দ্র','ভোট কেন্দ্র','center','c']
+    };
+    async function xlHandleFile(file) {
+      if (!file) return;
+      try {
+        await loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js');
+        const wb = XLSX.read(await file.arrayBuffer(), { type:'array' });
+        const sheetName = wb.SheetNames.includes('ভোটার তালিকা') ? 'ভোটার তালিকা' : wb.SheetNames[0];
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header:1, defval:'' });
+        if (rows.length < 2) { showToast('Excel-এ তথ্য পাওয়া যায়নি'); return; }
+        const headers = rows[0].map(h => String(h).trim().toLowerCase());
+        const col = {};
+        for (const [key, names] of Object.entries(XL_COLMAP)) {
+          col[key] = headers.findIndex(h => names.some(nm => nm.toLowerCase() === h));
+        }
+        if (col.n < 0 || col.v < 0) { showToast('নাম ও ভোটার নং কলাম পাওয়া যায়নি — প্রথম সারিতে কলামের নাম দিন'); return; }
+        const seen = new Set(); xlRecords = []; let dup = 0;
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i]; const get = k => col[k] >= 0 ? String(r[col[k]] ?? '').trim() : '';
+          const name = get('n'), voter = get('v');
+          if (!name && !voter) continue;
+          const key = toEn(voter).replace(/\s+/g,'');
+          if (key && seen.has(key)) { dup++; continue; }
+          if (key) seen.add(key);
+          const area = get('ar');
+          xlRecords.push({ s:get('s'), n:name, v:voter, f:get('f'), m:get('m'), o:get('o'), d:get('d'),
+                           a:get('a'), ar:area, g:get('g'), c:get('c') || area });
+        }
+        xlBaseName = file.name.replace(/\.(xlsx|xls|csv)$/i,'') || 'voters';
+        const centers = new Set(xlRecords.map(r => r.c).filter(Boolean));
+        document.getElementById('xl-summary').textContent =
+          `মোট ভোটার: ${toBn(xlRecords.length)} জন | কেন্দ্র: ${toBn(centers.size)}টি` + (dup ? ` | ডুপ্লিকেট বাদ: ${toBn(dup)}` : '');
+        document.getElementById('xl-result').classList.remove('hidden');
+        showToast('Excel পড়া হয়েছে — এখন JSON ডাউনলোড করুন');
+      } catch (e) { showToast('Excel ফাইল পড়া যায়নি'); }
+    }
+    function xlDownloadJSON() {
+      if (!xlRecords.length) return;
+      vtDownloadBlob(new Blob([JSON.stringify(xlRecords)], { type:'application/json;charset=utf-8' }), xlBaseName + '.json');
+      showToast(`JSON ডাউনলোড হয়েছে: ${toBn(xlRecords.length)} জন`);
+    }
+    async function xlDownloadPerCenter() {
+      if (!xlRecords.length) return;
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+      const groups = {};
+      for (const r of xlRecords) { const k = (r.c || 'voters') + (r.g ? '_' + r.g : ''); (groups[k] = groups[k] || []).push(r); }
+      const zip = new JSZip(); const names = [];
+      for (const [k, recs] of Object.entries(groups)) { const fn = k.replace(/[\\/:*?"<>|]/g,'_') + '.json'; names.push(fn); zip.file(fn, JSON.stringify(recs)); }
+      zip.file('centers.json', JSON.stringify(names));
+      vtDownloadBlob(await zip.generateAsync({ type:'blob', compression:'DEFLATE' }), xlBaseName + '_json_files.zip');
+      showToast(`${toBn(names.length)}টি JSON ফাইলের ZIP ডাউনলোড হয়েছে`);
     }
     /* drag & drop */
     document.addEventListener('DOMContentLoaded', () => {
