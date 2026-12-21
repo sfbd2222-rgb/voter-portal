@@ -351,8 +351,11 @@
           <div class="flex flex-wrap gap-2 mt-4">
             <span class="px-3 py-1.5 bg-white/15 border border-white/20 rounded-full text-xs font-bold">মোট কেন্দ্র: <span id="home-center-count">০</span></span>
             <span class="px-3 py-1.5 bg-white/15 border border-white/20 rounded-full text-xs font-bold">মোট ভোটার: <span id="home-voter-count">০</span></span>
-            <button id="install-app-btn" onclick="installApp()" class="hidden items-center gap-1.5 px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 rounded-full text-xs font-black shadow">
+            <button id="install-app-btn" onclick="installApp()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 rounded-full text-xs font-black shadow">
               <i data-lucide="download" class="w-3.5 h-3.5"></i> অ্যাপ ডাউনলোড করুন
+            </button>
+            <button id="share-app-btn" onclick="shareApp()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-white hover:bg-slate-100 text-[#16264d] rounded-full text-xs font-black shadow">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> অ্যাপ শেয়ার করুন
             </button>
           </div>
         </div>
@@ -2912,6 +2915,11 @@ if (typeof module !== 'undefined' && module.exports){
       const b = document.getElementById('install-app-btn');
       if (b) { b.classList.remove('hidden'); b.classList.add('inline-flex'); }
     });
+    async function shareApp() {
+      const data = { title: 'ভোটার তথ্য সেবা', text: 'ভোটার তথ্য সেবা অ্যাপ — ভোটার খুঁজুন, স্লিপ প্রিন্ট করুন। ডেমো পাসওয়ার্ড: 1234', url: 'https://evoter-info.pages.dev/' };
+      if (navigator.share) { try { await navigator.share(data); } catch (e) {} }
+      else { try { await navigator.clipboard.writeText(data.text + ' ' + data.url); showToast('লিংক কপি হয়েছে'); } catch (e) { showToast(data.url); } }
+    }
     async function installApp() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
